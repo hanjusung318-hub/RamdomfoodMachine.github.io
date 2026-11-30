@@ -117,7 +117,14 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .card-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-.pill { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--fill); color: var(--muted); white-space: nowrap; }
+/* 메뉴 개수 표시(비어 있음 · 6개 중 1개 …)는 룰렛/사다리 탭·상태 표시와 같은 모서리·높이·글씨 */
+.pill {
+  box-sizing: border-box; height: var(--ctl-h); padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: var(--ctl-fs); font-weight: 600; line-height: 1;
+  border: 1px solid transparent; border-radius: var(--ctl-r);
+  background: var(--fill); color: var(--muted); white-space: nowrap;
+}
 .pill.duel { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
 
 /* input */
@@ -132,7 +139,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 @keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
 .btn-add { border: 0; border-radius: 12px; padding: 0 18px; background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
 .btn-add:disabled { opacity: .4; cursor: default; }
-.hint { margin: -6px 0 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
+.hint { margin: -6px 0 0; min-height: 1.2em; font-size: 12.5px; font-weight: 500; color: var(--muted); }   /* 추천 메뉴 옆 설명과 같은 글씨 */
 .hint.warn { color: var(--red); }
 
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -141,6 +148,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
 .chip button { flex: none; width: 22px; height: 22px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--fg) 10%, transparent); cursor: pointer; display: grid; place-items: center; font-size: 13px; line-height: 1; color: var(--muted); }
 .chip button:hover { background: color-mix(in srgb, var(--red) 20%, transparent); color: var(--red); }
 .chip.over { opacity: .4; }
+/* 후보 메뉴 + 추천 메뉴를 한 카드로 */
+.head-right { display: flex; align-items: center; gap: 12px; flex: none; }
+.cand-zone { display: flex; flex-direction: column; gap: 12px; margin: -6px; padding: 6px; border-radius: 16px; transition: box-shadow .15s, background .15s; }
+.cand-zone .hint { margin: -4px 0 0; }
+.sug-block { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sug-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+/* "추천 메뉴" 글씨는 옆 설명("끌어서 놓거나 눌러서 추가")과 같은 크기·색, 굵기만 두껍게 */
+.sug-head h3 { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--muted); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.sug-head h3 .sug-tip { font-weight: 500; }
+.sug-tip { font-size: 12.5px; font-weight: 500; color: var(--muted); }
 /* 추천 메뉴: 끌어서 후보 메뉴 카드에 놓거나 눌러서 추가 */
 .suggest { gap: 10px; }
 .sug-hint { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
@@ -180,8 +197,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in srgb
   background: var(--card); border: 1px solid var(--accent); border-style: solid;
   box-shadow: 0 12px 30px rgba(0,0,0,.22);
 }
-.dragging #candCard { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent), var(--shadow); transition: box-shadow .15s; }
-.dragging #candCard.drop-on { box-shadow: 0 0 0 3px var(--accent), 0 14px 40px color-mix(in srgb, var(--accent) 25%, transparent); }
+.dragging #candZone { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+.dragging #candZone.drop-on { box-shadow: 0 0 0 3px var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .chip.pop { animation: chippop .4s cubic-bezier(.3,1.6,.5,1); }
 @keyframes chippop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -352,7 +369,7 @@ html { overscroll-behavior-y: none; }
 
 
 .of-emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 28px; }
-.of-name { fill: var(--fg); font-size: 11px; font-weight: 700; }
+.of-name { fill: var(--fg); font-weight: 700; }
 .of-gaze { opacity: 0; transition: opacity .12s; }
 .of-gaze.on { opacity: 1; }
 .of-gaze polygon { fill: var(--accent); opacity: .12; }
@@ -363,12 +380,12 @@ html { overscroll-behavior-y: none; }
 .of-qp { fill: #C7C7CC; transform-box: fill-box; transform-origin: 50% 100%; animation: sway 2.6s ease-in-out infinite alternate; }
 .of-qp.q2 { fill: #AEAEB2; animation-delay: -1.3s; }
 @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
-.of-me { transform-box: view-box; transform-origin: 160px 238px; transition: transform .85s cubic-bezier(.45,0,.3,1), opacity .25s; }
+.of-me { transform-box: view-box; transform-origin: 160px 218px; transition: transform .85s cubic-bezier(.45,0,.3,1), opacity .25s; }
 .office.walking .of-bob { animation: walkbob .2s ease-in-out infinite alternate; }
 @keyframes walkbob { to { transform: translateY(-5px); } }
-.of-head { transform-box: view-box; transform-origin: 160px 230px; transition: transform .22s cubic-bezier(.3,1.5,.5,1); }
+.of-head { transform-box: view-box; transform-origin: 160px 214px; transition: transform .22s cubic-bezier(.3,1.5,.5,1); }
 .of-bubble circle, .of-bubble rect { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
-.of-think { fill: var(--fg); font-size: 12.5px; font-weight: 700; }
+.of-think { fill: var(--fg); font-size: 14px; font-weight: 700; }
 .office.done .of-think { fill: var(--green); }
 .of-fade { transition: opacity .25s; }
 .office.zoom .of-fade, .office.zoom .of-mon:not(.win) { opacity: 0; }
@@ -603,6 +620,43 @@ html { overscroll-behavior-y: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.plain { background: var(--fill); color: var(--fg); }
 
+/* ---------- 한 화면에 들어가게: 휴대폰에서 스크롤 없이 후보 메뉴부터 뽑기 버튼까지 보이도록 ---------- */
+.sug-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.sug-more { align-self: auto; margin: 0; width: 30px; height: 24px; }
+.pager { align-items: flex-start; overflow-y: hidden; transition: height .25s ease; }
+.ladder { --lh: 260px; }
+.ladder svg { height: var(--lh); }
+.lad-empty { height: var(--lh); }
+.lad-cover { height: calc(var(--lh) - 24px); }
+@media (max-height: 940px) {
+  body { padding-block: 14px 28px; }
+  .wrap { gap: 12px; }
+  .card { padding: 16px 18px; gap: 12px; }
+  .pager { margin-inline: -18px; }
+  .pane { padding-inline: 18px; gap: 10px; }
+  .machine { gap: 10px; }
+  .reels { --H: 52px; }
+  .item { flex-direction: row; gap: 6px; }
+  .item .ie { font-size: 22px; }
+  .item .in { font-size: 13.5px; min-width: 0; }
+  .item .ie { flex: none; }
+  .fin { padding: 8px; flex-direction: row; justify-content: center; gap: 6px; }
+  .fin .fe { font-size: 20px; }
+  .fin .fl { display: none; }
+  .btn-spin { padding: 13px; font-size: 17px; }
+  .pane .foot-hint { display: none; }
+  .ladder { --lh: 150px; padding-block: 32px 42px; }
+  body { padding-block: 10px 24px; }
+  .wrap { gap: 10px; }
+  /* 후보 칩과 추천 칩을 같은 크기로 조금 작게 (6개가 두 줄에 들어가도록) */
+  .chips, .sug-row { gap: 6px; }
+  .chip { padding: 4px 4px 4px 10px; gap: 5px; font-size: 14px; }
+  .sug-row .sug { padding: 3px 3px 3px 9px; gap: 5px; font-size: 14px; }
+  .chip button, .sug .plus { width: 20px; height: 20px; }
+
+  .sug-block { padding-top: 12px; gap: 8px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .bubble { transform: none; opacity: 1; }
@@ -620,35 +674,37 @@ html { overscroll-behavior-y: none; }
     </div>
   </header>
 
-  <section class="card" id="candCard" aria-labelledby="h-cand">
+  <section class="card cand" id="candCard" aria-labelledby="h-cand">
     <div class="card-head">
       <h2 id="h-cand">후보 메뉴</h2>
-      <span class="pill" id="modePill">양자택일</span>
+      <div class="head-right">
+        <button class="reset-link" id="clearMenus" type="button">한 번에 지우기</button>
+        <span class="pill" id="modePill">양자택일</span>
+      </div>
     </div>
-    <form class="add" id="addForm" autocomplete="off">
-      <input id="menuInput" type="text" maxlength="14" placeholder="예: 김치찌개" aria-label="메뉴 이름">
-      <button class="btn-add" id="addBtn" type="submit">추가</button>
-    </form>
-    <p class="hint" id="hint" aria-live="polite"></p>
-    <ul class="chips" id="chips"></ul>
-    <div class="menu-actions">
-      <button class="reset-link" id="clearMenus" type="button">메뉴 한 번에 지우기</button>
+    <div class="cand-zone" id="candZone">
+      <form class="add" id="addForm" autocomplete="off">
+        <input id="menuInput" type="text" maxlength="14" placeholder="예: 김치찌개" aria-label="메뉴 이름">
+        <button class="btn-add" id="addBtn" type="submit">추가</button>
+      </form>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <ul class="chips" id="chips"></ul>
+    </div>
+    <div class="sug-block">
+      <div class="sug-head">
+        <h3 id="h-sug">추천 메뉴<span class="sug-tip">끌어서 놓거나 눌러서 추가</span></h3>
+        <div class="sug-actions">
+          <button class="reset-link" id="sugShuffle" type="button">다른 추천</button>
+          <button class="sug-more" id="sugMore" type="button" aria-expanded="false" aria-controls="sugList" aria-label="추천 메뉴 더 보기">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sug-list" id="sugList" role="list" aria-labelledby="h-sug"></div>
     </div>
   </section>
 
-  <section class="card suggest" aria-labelledby="h-sug">
-    <div class="card-head">
-      <h2 id="h-sug">추천 메뉴</h2>
-      <button class="reset-link" id="sugShuffle" type="button">다른 추천 보기</button>
-    </div>
-    <p class="sug-hint">위의 후보 메뉴로 끌어다 놓거나, 눌러서 바로 추가할 수 있어요.</p>
-    <div class="sug-list" id="sugList" role="list"></div>
-    <button class="sug-more" id="sugMore" type="button" aria-expanded="false" aria-controls="sugList" aria-label="추천 메뉴 더 보기">
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </section>
-
-  <section class="card machine" id="machine" data-mode="idle" aria-label="뽑기">
+<section class="card machine" id="machine" data-mode="idle" aria-label="뽑기">
     <div class="card-head">
       <div class="seg" role="tablist" aria-label="뽑기 방식">
         <button type="button" role="tab" id="tabSlot" aria-selected="true" aria-controls="paneSlot">룰렛</button>
@@ -779,7 +835,8 @@ html { overscroll-behavior-y: none; }
 
 <script>
 const $ = id => document.getElementById(id);
-const H = 76;
+let H = 76;   // 릴 한 칸 높이. CSS의 --H(화면 높이에 따라 76px/52px)에 맞춰 다시 읽는다
+function syncH() { const r = document.getElementById('reel0'); if (r && r.clientHeight) H = r.clientHeight / 3; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduce ? Math.min(ms, 120) : ms));
 const rand = n => Math.floor(Math.random() * n);
@@ -1226,7 +1283,7 @@ $('sugShuffle').addEventListener('click', () => { sugOrder = shuffle(SUGGEST_POO
 $('sugMore').addEventListener('click', () => { sugOpen = !sugOpen; renderSuggestions(); });
 
 let drag = null, skipClick = false;
-const candCard = $('candCard');
+const candCard = $('candZone');   // 끌어다 놓을 곳: 입력창과 후보 칩 영역
 function endDrag() {
   if (!drag) return;
   if (drag.ghost) drag.ghost.remove();
@@ -1333,7 +1390,9 @@ window.addEventListener('wheel', e => {
 /* ---------- reels ---------- */
 const reels = [0, 1, 2].map(i => ({ win: $('reel' + i), strip: $('strip' + i), items: [], n: 1, p: 0, speed: 0, anim: null, lastP: 0 }));
 
+addEventListener('resize', () => { syncH(); reels.forEach(draw); });
 function renderStrip(r, items) {
+  syncH();
   r.items = items; r.n = items.length;
   const reps = Math.max(4, Math.ceil(24 / r.n) + 2);
   let h = '';
@@ -1594,6 +1653,7 @@ function setActive(idx) {
   idx = Math.max(0, Math.min(2, idx));
   if (MODES[idx] === activeMode) return;
   activeIdx = idx; activeMode = MODES[idx];
+  fitPager();
   MODE_TABS.forEach((t, i) => $(t).setAttribute('aria-selected', String(i === idx)));
   [0, 1, 2].forEach(i => $('dot' + i).classList.toggle('on', i === idx));
   if (!busy) setStatus(MODE_IDLE[idx], 'idle');
@@ -1608,6 +1668,12 @@ function goTo(idx) {
   setActive(idx);
   pager.scrollTo({ left: idx * pager.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
 }
+// 카드 높이를 지금 보이는 방식에 맞춘다 (가장 긴 화면에 맞춰 늘어나 있지 않게)
+function fitPager() {
+  const pane = pager.children[activeIdx];
+  if (pane) pager.style.height = pane.offsetHeight + 'px';
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(fitPager); [...pager.children].forEach(p => ro.observe(p)); }
 function settleScroll() {
   scrollTarget = null;
   if (!busy) setActive(Math.round(pager.scrollLeft / pager.clientWidth));
@@ -1631,7 +1697,7 @@ window.addEventListener('pointerup', e => {
 
 /* ---------- ladder ---------- */
 const ladder = { n: 0, rows: 9, rungs: [], bottom: [], done: false, start: null, X: null, Y: null };
-const LH = 260;
+let LH = 260;   // 사다리 높이. CSS의 --lh(260px/190px)에 맞춰 다시 읽는다
 
 function newLadder() {
   const n = menus.length;
@@ -1673,6 +1739,7 @@ function renderLadder() {
   const n = ladder.n;
   if (n < 2) { box.innerHTML = `<div class="lad-empty">${COPY.needTwo}</div>`; return; }
   const w = box.clientWidth || 300;
+  LH = parseFloat(getComputedStyle(box).getPropertyValue('--lh')) || 260;
   const padX = Math.max(18, Math.min(44, w / (n * 2)));
   const sp = (w - 2 * padX) / (n - 1);
   const X = i => padX + i * sp;
@@ -1765,12 +1832,18 @@ else addEventListener('resize', () => { if (!busy) renderLadder(); });
 // 후보가 3개 이상이면 모니터 3대, 2개면 2대. 장면은 모니터 수에 맞춰 그린다.
 const office = { mons: [], n: 0 };
 const OF_LAYOUT = {
-  2: { w: 110, h: 66, cs: [69, 251], zoom: 2.2, pos: ['왼쪽', '오른쪽'], dirs: [-1, 1], cut: 7 },
-  3: { w: 92, h: 62, cs: [56, 160, 264], zoom: 2.5, pos: ['왼쪽', '가운데', '오른쪽'], dirs: [-1, 0, 1], cut: 6 },
+  2: { w: 132, h: 78, cs: [70, 250], zoom: 2.0, pos: ['왼쪽', '오른쪽'], dirs: [-1, 1], cut: 7, emo: 38, name: 14, queue: [3, 3] },
+  3: { w: 98, h: 72, cs: [56, 160, 264], zoom: 2.6, pos: ['왼쪽', '가운데', '오른쪽'], dirs: [-1, 0, 1], cut: 6, emo: 30, name: 12.5, queue: [3, 2, 3] },
 };
-const OF_TOP = 14;
+const OF_TOP = 8, OF_VB_H = 222, OF_HEAD_Y = 190, OF_ORIGIN_Y = 218, OF_ME_SCALE = .45;
+const OF_Q_SCALES = [.95, 1.1, 1.25];
 function ofFigure(x, y, s, q2) {
   return `<g transform="translate(${x} ${y}) scale(${s})"><g class="of-qp${q2 ? ' q2' : ''}"><circle cx="0" cy="-10" r="9"/><path d="M-16 14 Q-15 0 0 -1 Q15 0 16 14 Z"/></g></g>`;
+}
+// 줄 선 사람의 y 위치 (모니터 아래부터 차례로). 김 대리는 마지막 사람 뒤에 선다.
+function ofQueueYs(L, i) {
+  const bot = OF_TOP + L.h;
+  return [bot + 18, bot + 38, bot + 60].slice(0, L.queue[i]);
 }
 function renderOffice(n) {
   office.n = n;
@@ -1780,43 +1853,49 @@ function renderOffice(n) {
     const x = c - w / 2;
     mons += `<g class="of-mon" id="ofMon${i}" style="transform-origin:${c}px ${OF_TOP + h / 2}px">
       <rect x="${c - 3}" y="0" width="6" height="${OF_TOP}" fill="#8E8E93"/>
-      <rect class="of-frame" x="${x}" y="${OF_TOP}" width="${w}" height="${h}" rx="9"/>
-      <rect class="of-screen" x="${x + 6}" y="${OF_TOP + 6}" width="${w - 12}" height="${h - 12}" rx="5"/>
-      <rect class="of-ring" x="${x + 1.5}" y="${OF_TOP + 1.5}" width="${w - 3}" height="${h - 3}" rx="8"/>
-      <text class="of-emo" id="ofEmo${i}" x="${c}" y="${OF_TOP + h * 0.42}" text-anchor="middle" dominant-baseline="middle">?</text>
-      <text class="of-name" id="ofName${i}" x="${c}" y="${bot - 11}" text-anchor="middle">메뉴 대기</text>
+      <rect class="of-frame" x="${x}" y="${OF_TOP}" width="${w}" height="${h}" rx="10"/>
+      <rect class="of-screen" x="${x + 6}" y="${OF_TOP + 6}" width="${w - 12}" height="${h - 12}" rx="6"/>
+      <rect class="of-ring" x="${x + 1.5}" y="${OF_TOP + 1.5}" width="${w - 3}" height="${h - 3}" rx="9"/>
+      <text class="of-emo" id="ofEmo${i}" x="${c}" y="${OF_TOP + h * 0.42}" style="font-size:${L.emo}px" text-anchor="middle" dominant-baseline="middle">?</text>
+      <text class="of-name" id="ofName${i}" x="${c}" y="${bot - 12}" style="font-size:${L.name}px" text-anchor="middle">메뉴 대기</text>
     </g>`;
     gazes += `<g class="of-gaze of-fade" id="ofGaze${i}">
-      <polygon points="160,178 ${x + 10},${bot} ${x + w - 10},${bot}"/>
-      <line x1="156" y1="175" x2="${c}" y2="${bot + 3}"/>
-      <line x1="152" y1="177" x2="${c - w / 4}" y2="${bot + 3}"/>
-      <line x1="164" y1="177" x2="${c + w / 4}" y2="${bot + 3}"/>
-      <circle class="of-glint" cx="${c}" cy="${bot - 1}" r="4"/>
+      <polygon points="160,166 ${x + 12},${bot} ${x + w - 12},${bot}"/>
+      <line x1="156" y1="163" x2="${c}" y2="${bot + 3}"/>
+      <line x1="152" y1="165" x2="${c - w / 4}" y2="${bot + 3}"/>
+      <line x1="164" y1="165" x2="${c + w / 4}" y2="${bot + 3}"/>
+      <circle class="of-glint" cx="${c}" cy="${bot - 1}" r="4.5"/>
     </g>`;
-    queues += ofFigure(c, 101, .78, i % 2) + ofFigure(c, 116, .9, !(i % 2)) + ofFigure(c, 131, 1.02, i % 2);
+    ofQueueYs(L, i).forEach((y, k) => { queues += ofFigure(c, y, OF_Q_SCALES[k], (i + k) % 2); });
   });
-  $('office').innerHTML = `<svg viewBox="0 0 320 270" role="img" aria-label="모니터를 번갈아 보며 메뉴를 고르는 김 대리의 뒷모습">
-    <rect class="of-floor" x="0" y="196" width="320" height="74"/>
+  $('office').innerHTML = `<svg viewBox="0 0 320 ${OF_VB_H}" role="img" aria-label="모니터를 번갈아 보며 메뉴를 고르는 김 대리의 뒷모습">
     ${mons}${gazes}
     <g class="of-fade">${queues}</g>
     <g class="of-me of-fade" id="ofMe"><g class="of-bob">
-      <path d="M112 270 Q114 230 160 224 Q206 230 208 270 Z" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1.5"/>
-      <path d="M160 270 L160 236" stroke="#E5E5EA" stroke-width="1.5"/>
-      <path d="M145 227 Q160 236 175 227" fill="none" stroke="#FF9F0A" stroke-width="3" stroke-linecap="round"/>
+      <path d="M112 236 Q114 218 160 212 Q206 218 208 236 Z" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1.5"/>
+      <path d="M160 236 L160 224" stroke="#E5E5EA" stroke-width="1.5"/>
+      <path d="M145 215 Q160 224 175 215" fill="none" stroke="#FF9F0A" stroke-width="3" stroke-linecap="round"/>
       <g class="of-head" id="ofHead">
-        <ellipse cx="133.5" cy="204" rx="5" ry="7" fill="#FFD0B0"/>
-        <ellipse cx="186.5" cy="204" rx="5" ry="7" fill="#FFD0B0"/>
-        <circle cx="160" cy="202" r="26" fill="#FFD9BF"/>
-        <path d="M134 204 A26 26 0 1 1 186 204 Q173 216 160 216 Q147 216 134 204 Z" fill="#2B2B2E"/>
-        <path d="M149 184 Q160 178 171 184" fill="none" stroke="#545458" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="133.5" cy="192" rx="5" ry="7" fill="#FFD0B0"/>
+        <ellipse cx="186.5" cy="192" rx="5" ry="7" fill="#FFD0B0"/>
+        <circle cx="160" cy="${OF_HEAD_Y}" r="26" fill="#FFD9BF"/>
+        <path d="M134 192 A26 26 0 1 1 186 192 Q173 204 160 204 Q147 204 134 192 Z" fill="#2B2B2E"/>
+        <path d="M149 172 Q160 166 171 172" fill="none" stroke="#545458" stroke-width="2" stroke-linecap="round"/>
       </g>
     </g></g>
     <g class="of-bubble of-fade">
-      <circle cx="158" cy="174" r="3"/>
-      <rect id="ofBubbleRect" x="114" y="146" width="92" height="24" rx="12"/>
-      <text class="of-think" id="ofThink" x="160" y="158.5" text-anchor="middle" dominant-baseline="middle">음…</text>
+      <circle cx="158" cy="161" r="3"/>
+      <rect id="ofBubbleRect" x="110" y="128" width="100" height="28" rx="14"/>
+      <text class="of-think" id="ofThink" x="160" y="142.5" text-anchor="middle" dominant-baseline="middle">음…</text>
     </g>
   </svg>`;
+}
+// 걸어가서 설 자리: 고른 모니터 줄의 마지막 사람 뒤 (머리 위치를 맞춘다)
+function ofWalkTransform(L, target) {
+  const c = L.cs[target], ys = ofQueueYs(L, target);
+  const tailHead = ys[ys.length - 1] + 22;
+  const dy = tailHead - (OF_HEAD_Y - OF_ORIGIN_Y) * OF_ME_SCALE - OF_ORIGIN_Y;
+  return `translate(${c - 160}px, ${dy.toFixed(1)}px) scale(${OF_ME_SCALE})`;
 }
 function setMon(i, name) {
   office.mons[i] = name;
@@ -1905,11 +1984,11 @@ function think(text) {
   lastLine = text;
   const el = $('ofThink'), rect = $('ofBubbleRect');
   el.textContent = text;
-  let fs = 12.5;
+  let fs = 14;
   el.style.fontSize = fs + 'px';
   let w = el.getComputedTextLength ? el.getComputedTextLength() : 60;
-  while (w > 168 && fs > 10) { fs -= .5; el.style.fontSize = fs + 'px'; w = el.getComputedTextLength(); }
-  const bw = Math.max(64, Math.min(190, w + 26));
+  while (w > 214 && fs > 11) { fs -= .5; el.style.fontSize = fs + 'px'; w = el.getComputedTextLength(); }
+  const bw = Math.max(70, Math.min(244, w + 30));
   rect.setAttribute('width', bw.toFixed(1));
   rect.setAttribute('x', (160 - bw / 2).toFixed(1));
 }
@@ -1973,13 +2052,13 @@ async function officePlay() {
   if (c === 160) o.classList.add('hide-bubble');   // 가운데 줄로 갈 땐 말풍선이 길을 막지 않게 숨긴다
   else think(say('{m} 줄 서러 간다', W));
   o.classList.add('walking');
-  $('ofMe').style.transform = `translate(${c - 160}px, -73px) scale(.36)`;
+  $('ofMe').style.transform = ofWalkTransform(L, target);
   await sleep(880);
   o.classList.remove('walking');
 
   // 고른 모니터가 화면 가운데로 커지면서 결과 창으로 이어진다
   o.classList.add('zoom');
-  $('ofMon' + target).style.transform = `translate(${160 - c}px, ${135 - (OF_TOP + L.h / 2)}px) scale(${L.zoom})`;
+  $('ofMon' + target).style.transform = `translate(${160 - c}px, ${OF_VB_H / 2 - (OF_TOP + L.h / 2)}px) scale(${L.zoom})`;
   await sleep(520);
   confetti();
   setBusy(false);
