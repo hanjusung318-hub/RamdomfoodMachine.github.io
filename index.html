@@ -1,11 +1,4 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M18 60 A42 42 0 0 0 102 60 Z' fill='%23fff' stroke='%23D1D1D6' stroke-width='3'/%3E%3Cpath d='M18 60 A42 42 0 0 1 102 60 Z' fill='%230071E3'/%3E%3Crect x='16' y='56' width='88' height='8' rx='4' fill='%23E5E5EA'/%3E%3Cellipse cx='48' cy='78' rx='5' ry='6.5' fill='%231D1D1F'/%3E%3Cellipse cx='72' cy='78' rx='5' ry='6.5' fill='%231D1D1F'/%3E%3C/svg%3E">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>랜덤 음식 뽑기</title>
 <!-- 공유 미리보기(카카오톡·슬랙·페이스북·X 등) 썸네일 -->
 <meta name="description" content="오늘 뭐 먹지? 룰렛·사다리·김 대리로 메뉴를 골라 드려요.">
@@ -26,7 +19,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Color+Emoji&display=swap">
 <style>
 /* Layout: 애플풍 단일 컬럼. 후보 입력 카드 → 3릴 슬롯 카드(조명 바 + 결승 VS 바) → 기록. 당첨 시 하단 시트에서 캐릭터 등장. */
 :root {
@@ -89,6 +82,9 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 32px 64px;
+  /* 콘텐츠가 화면보다 짧으면 세로 가운데에 놓는다 */
+  box-sizing: border-box; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: center;
 }
 .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 button { font: inherit; color: inherit; }
@@ -215,6 +211,67 @@ html { overscroll-behavior-y: none; }
 .reset-link:disabled { opacity: .4; cursor: default; }
 .chip.vs-sep { background: none; padding: 6px 2px; color: var(--muted); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
 .chips.locked { opacity: .5; pointer-events: none; }
+/* ---------- 메뉴 캡슐: 캡슐 안에 아이콘, 아래에 이름 ---------- */
+.caps { display: flex; flex-wrap: wrap; gap: 10px 8px; align-items: flex-start; }
+.cap { position: relative; width: 60px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cap-ball {
+  position: relative; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line), 0 2px 6px rgba(0,0,0,.06);
+  display: grid; place-items: center; overflow: hidden;
+}
+.cap-in { display: grid; place-items: center; width: 100%; height: 100%; transition: transform .25s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+.cap-in .emo { font-size: 24px; line-height: 1; }
+.cap-in .emo.cust > svg { width: 28px; height: 28px; }
+.cap-lid {
+  position: absolute; left: 0; right: 0; top: 0; height: 50%;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform .28s cubic-bezier(.3,1.3,.5,1);
+}
+.cap-glint { position: absolute; left: 9px; top: 7px; width: 12px; height: 6px; border-radius: 50%; background: #fff; opacity: .55; transform: rotate(-20deg); }
+.cap-name { font-size: 12px; font-weight: 600; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; line-height: 1.2; }
+.cap-x {
+  position: absolute; top: -4px; right: 1px; width: 20px; height: 20px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--card); color: var(--muted); cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 0 0 1.5px var(--line);
+}
+.cap-x svg { width: 9px; height: 9px; }
+.cap-x:hover { color: var(--red); box-shadow: 0 0 0 1.5px var(--red); }
+.cap.over { opacity: .4; }
+/* 아이콘이 날아오는 동안: 빈 캡슐에 뚜껑이 열려 있다 */
+.cap.incoming .cap-in { transform: scale(.3); opacity: 0; }
+.cap.incoming .cap-lid { transform: translateY(-100%); }
+.cap.pop .cap-ball { animation: cappop .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes cappop { 0% { transform: scale(1); } 35% { transform: scale(1.18) translateY(-3px); } 100% { transform: scale(1); } }
+.cap-vs { align-self: center; padding: 0 2px; margin-top: 12px; color: var(--muted); font-weight: 800; font-size: 12px; letter-spacing: .08em; }
+.cap-add { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--accent); cursor: pointer; font: inherit; }
+.cap-add .cap-ball { background: transparent; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); }
+.cap-add .cap-ball svg { width: 14px; height: 14px; }
+.cap-add .cap-name { color: var(--accent); }
+/* 날아가는 아이콘 */
+.fly { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; display: grid; place-items: center; will-change: transform; }
+.fly .emo { font-size: 26px; line-height: 1; }
+.fly .emo.cust > svg { width: 30px; height: 30px; }
+/* 2단계 '고른 메뉴'는 한 줄에 6개가 들어가도록 조금 작게 */
+#pickedChips { gap: 8px 6px; }
+#pickedChips .cap { width: 48px; gap: 3px; }
+#pickedChips .cap-ball { width: 38px; height: 38px; }
+#pickedChips .cap-in .emo { font-size: 20px; }
+#pickedChips .cap-in .emo.cust > svg { width: 23px; height: 23px; }
+#pickedChips .cap-glint { left: 7px; top: 5px; width: 10px; height: 5px; }
+#pickedChips .cap-name { font-size: 11px; max-width: 48px; }
+#pickedChips .cap-x { width: 18px; height: 18px; right: 0; }
+#pickedChips .cap-vs { margin-top: 10px; }
+@media (max-height: 940px) {
+  .caps { gap: 8px 6px; }
+  .cap { width: 56px; }
+  .cap-ball { width: 42px; height: 42px; }
+  .cap-in .emo { font-size: 22px; }
+  .cap-in .emo.cust > svg { width: 26px; height: 26px; }
+  .cap-name { font-size: 11.5px; max-width: 56px; }
+}
+
+
 
 
 /* machine */
@@ -304,7 +361,7 @@ html { overscroll-behavior-y: none; }
 /* 이모지 통일: 어디서든 컬러 이모지 글꼴로, 같은 정사각형 칸에 원래 비율 그대로 그린다
    (한글 글꼴이 일부 이모지를 흑백·좁은 글자로 대신 그리거나, 자간 설정이 이모지에 먹던 문제 방지) */
 .em, .item .ie, .fin .fe, .t-emoji, .pop-emoji, .title-strip span, .lad-tile.hit {
-  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
   font-style: normal; font-weight: 400; letter-spacing: 0;
   font-variant-emoji: emoji; font-synthesis: none;
 }
@@ -347,7 +404,7 @@ html { overscroll-behavior-y: none; }
 .pager::-webkit-scrollbar { display: none; }
 .pager.locked { overflow-x: hidden; }
 .pane { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; padding-inline: 20px; display: flex; flex-direction: column; gap: 14px; }
-.dots { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
+.dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
 .dots span { width: 6px; height: 6px; border-radius: 3px; background: var(--dot); transition: width .25s, background .25s; }
 .dots span.on { width: 18px; background: var(--fg); }
 
@@ -368,7 +425,7 @@ html { overscroll-behavior-y: none; }
 .of-mon { transform-box: view-box; transition: transform .5s cubic-bezier(.4,0,.2,1), opacity .25s; }
 
 
-.of-emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 28px; }
+.of-emo text { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
 .of-name { fill: var(--fg); font-weight: 700; }
 .of-gaze { opacity: 0; transition: opacity .12s; }
 .of-gaze.on { opacity: 1; }
@@ -396,7 +453,7 @@ html { overscroll-behavior-y: none; }
 .ladder svg { display: block; width: 100%; height: 260px; overflow: visible; }
 .lad-top, .lad-bot { position: absolute; left: 0; right: 0; }
 .lad-top { top: 2px; height: 32px; }
-.lad-bot { bottom: 4px; height: 42px; }
+.lad-bot { bottom: 4px; height: 42px; perspective: 520px; }
 .lad-start {
   position: absolute; top: 0; transform: translateX(-50%);
   border: 0; border-radius: 50%; background: var(--fill); color: var(--fg);
@@ -555,48 +612,70 @@ html { overscroll-behavior-y: none; }
   transform: scale(0); transform-origin: 50% 100%;
 }
 .bubble::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
-.backdrop.open .bubble { animation: pop .45s 1.45s cubic-bezier(.3,1.7,.5,1) forwards; }
-.char-big { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; transform: translateY(40px) scale(.6); opacity: 0; }
-.char-big svg { display: block; width: 150px; overflow: visible; }
-.backdrop.open .char-big { animation: rise .45s .1s cubic-bezier(.3,1.6,.5,1) forwards; }
-.backdrop.open .char-big svg { animation: rattle .3s .5s linear, vanish .28s 1.05s ease-in forwards; }
+.backdrop.open .bubble { animation: pop .45s 1.8s cubic-bezier(.3,1.7,.5,1) forwards; }
+/* ---------- 결과 연출 (약 1.9초) ----------
+   0.05 뽑이가 위에서 뚝 떨어져 통 튀며 착지 → 0.65 덜덜 → 1.0 뚜껑이 튕겨 날아감 + 불꽃·빛살·연기
+   → 1.08 음식이 캡슐에서 튀어 올라 받침 위에 둥실 → 1.8 말풍선. 음식을 누르면 흔들리며 불꽃이 다시 터지고, 마우스를 따라 살짝 기운다 */
+.char-wrap { position: relative; width: 200px; height: 196px; margin: 0 auto; perspective: 600px; }
+.char-big { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; display: flex; justify-content: center; align-items: flex-end; transform: translateY(-140px); opacity: 0; }
+.char-big svg { display: block; width: 140px; overflow: visible; }
+.backdrop.open .char-big { animation: dropin .6s .05s cubic-bezier(.3,1.35,.5,1) forwards; }
+@keyframes dropin { 0% { transform: translateY(-140px); opacity: 0; } 55% { transform: translateY(10px) scale(1.06, .92); opacity: 1; } 75% { transform: translateY(-4px) scale(.98, 1.03); } 100% { transform: none; opacity: 1; } }
+.backdrop.open .char-big svg { animation: rattle .3s .7s linear; }
 @keyframes rattle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(-5deg); } }
-@keyframes vanish { to { transform: scale(.15); opacity: 0; } }
 @keyframes pop { to { transform: scale(1); } }
-@keyframes rise { to { transform: none; opacity: 1; } }
-/* 결과 연출(약 1.5초):
-   0.1 뽑이 등장 → 0.5 덜덜 → 0.8 뚜껑 딸깍 → 1.0 연기 펑 + 뽑이 사라짐 → 1.05 음식 이모지가 뽑이 크기로 커짐 → 1.45 말풍선 → 이후 둥실둥실 */
-.char-wrap { position: relative; width: 170px; height: 150px; margin: 2px auto 0; }
-.char-big .cap-top { transform-box: view-box; transform-origin: 20px 60px; }
-.backdrop.open .char-big .cap-top { animation: capopen .3s .8s cubic-bezier(.3,1.6,.5,1) forwards; }
-@keyframes capopen { to { transform: translate(-6px, -10px) rotate(-38deg); } }
+.char-big .cap-top { transform-box: view-box; transform-origin: 60px 60px; }
+.backdrop.open .char-big .cap-top { animation: lidfly .7s 1s cubic-bezier(.25,.7,.35,1) forwards; }
+@keyframes lidfly { 0% { transform: none; opacity: 1; } 25% { transform: translate(-4px, -22px) rotate(-28deg); opacity: 1; } 100% { transform: translate(-58px, -118px) rotate(-95deg); opacity: 0; } }
+.char-big .cap-bot { transform-box: view-box; transform-origin: 60px 102px; }
+.backdrop.open .char-big .cap-bot { animation: eject .4s 1.05s cubic-bezier(.3,1.5,.5,1); }
+@keyframes eject { 0% { transform: none; } 35% { transform: scale(1.1, .86); } 70% { transform: scale(.97, 1.05); } 100% { transform: none; } }
+/* 빛살 */
+.rays {
+  position: absolute; left: 50%; top: 66px; width: 230px; height: 230px; margin: -115px 0 0 -115px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--accent) 18%, transparent) 0 11deg, transparent 11deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 66%); mask-image: radial-gradient(circle, #000 18%, transparent 66%);
+}
+.backdrop.open .rays { animation: raysin .6s 1.05s ease-out forwards, raysspin 16s 1.05s linear infinite; }
+@keyframes raysin { to { opacity: 1; } }
+@keyframes raysspin { to { transform: rotate(360deg); } }
+/* 불꽃 */
+.sparks { position: absolute; inset: 0; pointer-events: none; }
+.sparks i { position: absolute; left: 50%; top: 100px; width: 9px; height: 9px; margin: -4.5px; border-radius: 2px; background: var(--orange); opacity: 0; transform: rotate(var(--a)) translateY(-10px); }
+.sparks i:nth-child(3n+1) { background: var(--pink); } .sparks i:nth-child(3n+2) { background: var(--accent); border-radius: 50%; } .sparks i:nth-child(4n) { background: var(--green); }
+.backdrop.open .sparks i { animation: spark .75s calc(1.02s + var(--d)) cubic-bezier(.2,.8,.4,1) forwards; }
+.backdrop.open .sparks.again i { animation: spark2 .65s var(--d) cubic-bezier(.2,.8,.4,1) forwards; }
+@keyframes spark { 0% { transform: rotate(var(--a)) translateY(-10px) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-104px) scale(.15); opacity: 0; } }
+@keyframes spark2 { 0% { transform: rotate(var(--a)) translateY(-40px) scale(1); opacity: 1; } 100% { transform: rotate(var(--a)) translateY(-110px) scale(.15); opacity: 0; } }
+/* 연기 */
 .smoke { position: absolute; inset: 0; pointer-events: none; }
-.smoke i {
-  position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
-  border-radius: 50%; background: color-mix(in srgb, var(--fg) 11%, var(--card));
-  opacity: 0;
-}
-.backdrop.open .smoke i { animation: puff .75s calc(1s + var(--d)) ease-out forwards; }
-@keyframes puff {
-  0% { transform: translate(0, 0) scale(.3); opacity: .95; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(1.9); opacity: 0; }
-}
+.smoke i { position: absolute; left: 50%; top: 104px; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 10%, var(--card)); opacity: 0; will-change: transform, opacity; }
+.backdrop.open .smoke i { animation: puff .8s calc(1s + var(--d)) ease-out forwards; }
+@keyframes puff { 0% { transform: translate(0, 0) scale(.3); opacity: .9; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.8); opacity: 0; } }
+/* 음식: 받침(뽑이 아랫부분) 위로 튀어 올라 둥실 */
+.shadow { position: absolute; left: 50%; top: 118px; width: 72px; height: 14px; margin-left: -36px; border-radius: 50%; background: rgba(0,0,0,.16); filter: blur(2px); opacity: 0; pointer-events: none; }
+.backdrop.open .shadow { animation: shadowin .4s 1.3s forwards, shadowpulse 2.4s 1.8s ease-in-out infinite; }
+@keyframes shadowin { to { opacity: 1; } }
+@keyframes shadowpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(.82); } }
+.pop-wrap { position: absolute; left: 50%; top: 64px; width: 0; height: 0; z-index: 2; cursor: pointer; }
+.backdrop.open .pop-wrap { animation: floaty 2.4s 1.8s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(-2.5deg); } }
+.pop-tilt { position: absolute; left: -64px; top: -64px; width: 128px; height: 128px; transition: transform .25s ease-out; transform-style: preserve-3d; }
+.pop-tilt.poke { animation: wobble .6s cubic-bezier(.3,1.5,.5,1); }
+@keyframes wobble { 0% { transform: rotate(0) scale(1); } 20% { transform: rotate(-12deg) scale(1.12); } 45% { transform: rotate(10deg) scale(1.06); } 70% { transform: rotate(-5deg) scale(1.02); } 100% { transform: rotate(0) scale(1); } }
 .pop-emoji {
-  position: absolute; left: 50%; top: 50%; z-index: 1;
-  display: block; width: 136px; height: 136px; max-width: none;
-  transform: translate(-50%, -50%) scale(.1); opacity: 0;
-  /* 큰 글자 이모지를 매 프레임 다시 그리지 않도록, 미리 그린 이미지를 GPU 레이어에서 움직인다 */
+  display: block; width: 128px; height: 128px; max-width: none;
+  transform: translateY(66px) scale(.15); opacity: 0;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,.18));
   will-change: transform, opacity; backface-visibility: hidden;
 }
-.smoke i { will-change: transform, opacity; }
+.backdrop.open .pop-emoji { animation: ejectup .7s 1.08s cubic-bezier(.25,1.45,.4,1) forwards; }
+@keyframes ejectup { 0% { transform: translateY(66px) scale(.15); opacity: 0; } 18% { opacity: 1; } 60% { transform: translateY(-16px) scale(1.12); } 100% { transform: translateY(0) scale(1); opacity: 1; } }
 /* 결과 창이 떠 있는 동안 뒤쪽 애니메이션을 멈춰서, 배경 흐림을 매 프레임 다시 계산하지 않게 한다 */
 .sheet-open .wrap *, .sheet-open .wrap *::before, .sheet-open .wrap *::after { animation-play-state: paused !important; }
-.backdrop.open .pop-emoji { animation: grow .5s 1.05s cubic-bezier(.3,1.6,.5,1) forwards, floaty 2.2s 1.8s ease-in-out infinite; }
-@keyframes grow { to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-@keyframes floaty {
-  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
-  50% { transform: translate(-50%, -56%) scale(1.03) rotate(-3deg); opacity: 1; }
-}
+/* 김 대리: 결과 창이 뜨면 확대돼 있던 모니터는 뒤에서 사라진다 */
+.sheet-open .office.zoom .of-mon.win { opacity: 0; }
+
 /* 뽑는 중에는 헤더의 뽑이가 덜덜 떤다 */
 .busy .mascot-mini { animation: jiggle .14s linear infinite; }
 @keyframes jiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
@@ -620,6 +699,54 @@ html { overscroll-behavior-y: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.plain { background: var(--fill); color: var(--fg); }
 
+/* ---------- 음식 아이콘(SVG): 글자 이모지 자리를 그대로 채운다 ---------- */
+.emo { display: block; font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; font-style: normal; font-weight: 400; letter-spacing: 0; line-height: 1; text-align: center; }
+.em > .emo, .item .ie > .emo, .fin .fe > .emo, .t-emoji > .emo { font-size: 1.05em; line-height: 1.25em; }
+.lad-tile .emo { font-size: 22px; }
+.emo.cust { display: flex; align-items: center; justify-content: center; }
+.emo.cust > svg { display: block; width: 1.08em; height: 1.08em; }
+.em > .emo.cust, .item .ie > .emo.cust, .fin .fe > .emo.cust, .t-emoji > .emo.cust { height: 1.25em; }
+.title-strip span { display: flex; align-items: center; justify-content: center; }
+.title-strip span .emo { font-size: .95em; }
+.of-q { fill: var(--muted); font-size: 24px; font-weight: 700; }
+
+/* ---------- 단계 화면 ---------- */
+.step { display: flex; flex-direction: column; gap: 12px; }
+.step.enter { animation: stepin .32s cubic-bezier(.2,.9,.3,1); }
+@keyframes stepin { from { transform: translateX(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cand .card-head h2 { font-size: 18px; }
+.head-right { gap: 6px; }
+.icon-btn {
+  flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--ctl-r);
+  background: var(--fill); color: var(--muted); cursor: pointer; display: grid; place-items: center;
+}
+.icon-btn:hover:not(:disabled) { color: var(--fg); }
+.icon-btn:disabled { opacity: .4; cursor: default; }
+.icon-btn svg { width: 16px; height: 16px; }
+.icon-btn.sm { width: 28px; height: 28px; }
+.icon-btn.sm svg { width: 14px; height: 14px; }
+.hint:empty { display: none; }
+.btn-next { margin-top: 2px; }
+.sug-head { align-items: center; }
+.sug-head h3 { color: var(--fg); font-size: 14px; }
+.chip-add {
+  display: flex; align-items: center; gap: 6px; height: 100%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 50%, transparent); background: transparent; color: var(--accent);
+  border-radius: 999px; padding: 5px 12px 5px 10px; font-weight: 600; cursor: pointer;
+}
+.chip-add svg { width: 10px; height: 10px; }
+.picked { gap: 10px; }
+.picked-head { display: flex; align-items: center; gap: 10px; }
+.picked-head h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.picked-note { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+/* 세 방식 모두 같은 크기의 무대 */
+.stage { width: 100%; aspect-ratio: 10 / 9; max-height: 340px; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.stage-ladder .ladder { width: 100%; padding-block: 34px 52px; }
+/* 가림막은 사다리 안쪽에만: 아래 메뉴 칸(?)과 겹치지 않게 위아래로 8px씩 띄운다 */
+.stage-ladder .lad-cover { top: 42px; height: calc(var(--lh) - 16px); }
+.stage-office .office { height: 100%; display: flex; align-items: center; }
+.stage-office .office svg { width: 100%; height: 100%; }
+
 /* ---------- 한 화면에 들어가게: 휴대폰에서 스크롤 없이 후보 메뉴부터 뽑기 버튼까지 보이도록 ---------- */
 .sug-actions { display: flex; align-items: center; gap: 10px; flex: none; }
 .sug-more { align-self: auto; margin: 0; width: 30px; height: 24px; }
@@ -635,14 +762,6 @@ html { overscroll-behavior-y: none; }
   .pager { margin-inline: -18px; }
   .pane { padding-inline: 18px; gap: 10px; }
   .machine { gap: 10px; }
-  .reels { --H: 52px; }
-  .item { flex-direction: row; gap: 6px; }
-  .item .ie { font-size: 22px; }
-  .item .in { font-size: 13.5px; min-width: 0; }
-  .item .ie { flex: none; }
-  .fin { padding: 8px; flex-direction: row; justify-content: center; gap: 6px; }
-  .fin .fe { font-size: 20px; }
-  .fin .fl { display: none; }
   .btn-spin { padding: 13px; font-size: 17px; }
   .pane .foot-hint { display: none; }
   .ladder { --lh: 150px; padding-block: 32px 42px; }
@@ -657,98 +776,277 @@ html { overscroll-behavior-y: none; }
   .sug-block { padding-top: 12px; gap: 8px; }
 }
 
+/* ---------- 캡슐 크기 키우기 · 추천 메뉴 글씨와 캡슐 음식명은 같은 13px ---------- */
+.cap { width: 68px; gap: 5px; }
+.cap-ball { width: 52px; height: 52px; }
+.cap-in .emo { font-size: 28px; }
+.cap-in .emo.cust > svg { width: 32px; height: 32px; }
+.cap-glint { left: 10px; top: 8px; width: 14px; height: 7px; }
+.cap-name { font-size: 13px; max-width: 68px; }
+.cap-x { top: -3px; right: 3px; }
+#sugList .sug, .sug-row .sug, .sug .nm { font-size: 13px; }
+#pickedChips .cap { width: 56px; gap: 4px; }
+#pickedChips .cap-ball { width: 44px; height: 44px; }
+#pickedChips .cap-in .emo { font-size: 23px; }
+#pickedChips .cap-in .emo.cust > svg { width: 27px; height: 27px; }
+#pickedChips .cap-name { font-size: 13px; max-width: 56px; }
+@media (max-height: 940px) {
+  .cap { width: 64px; }
+  .cap-ball { width: 48px; height: 48px; }
+  .cap-in .emo { font-size: 26px; }
+  .cap-in .emo.cust > svg { width: 30px; height: 30px; }
+  .cap-name { font-size: 13px; max-width: 64px; }
+  .sug-row .sug { font-size: 13px; }
+}
+
+/* ---------- 1단계 → 2단계 전환: 캡슐만 남기고 전체 페이드, 캡슐은 앞으로 굴러 나왔다가 뒤로 굴러 들어간다 ---------- */
+.step1-out { transition: opacity .3s ease; opacity: 0; pointer-events: none; }
+.step1-out #chips .cap-ball { visibility: hidden; }
+.cap-flight { position: fixed; inset: 0; z-index: 45; pointer-events: none; perspective: 900px; }
+.cap-flight .fly-ball { position: absolute; transform-origin: 50% 50%; will-change: transform; box-shadow: inset 0 0 0 1.5px var(--line), 0 10px 26px rgba(0,0,0,.16); }
+/* 2단계가 그려지는 동안 '고른 메뉴' 캡슐은 비워 두고(복제본이 날아와 채운다), 화면 밀려 들어오는 효과도 끈다 */
+.step.s2-pending.enter { animation: none; }
+.step.s2-pending #pickedChips .cap-ball { animation: none; visibility: hidden; }
+.step.s2-pending #pickedChips .cap.landed .cap-ball { visibility: visible; }
+
+/* ---------- 룰렛: 레버 당기듯 '킥', 리치 때 가운데 칸 떨림, 당첨 번쩍 ---------- */
+.machine.kick .reels { animation: kick .4s cubic-bezier(.3,1.5,.5,1); }
+@keyframes kick { 0% { transform: translateY(0); } 30% { transform: translateY(7px) scale(.985); } 100% { transform: translateY(0); } }
+.btn-spin:active:not(:disabled) { transform: scale(.96) translateY(2px); }
+.machine[data-mode="reach"] .reel.mid { animation: reachshake .12s linear infinite; }
+@keyframes reachshake { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.5px); } }
+.stage { position: relative; }
+.stage::after { content: ""; position: absolute; inset: -6px; border-radius: 20px; background: radial-gradient(circle, color-mix(in srgb, var(--green) 45%, transparent), transparent 70%); opacity: 0; pointer-events: none; }
+.stage.flash::after { animation: flash .7s ease-out; }
+@keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.reels.win .reel.mid .item { animation: winbounce .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes winbounce { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+
+/* ---------- 사다리: 랜덤 출발 때 번호가 차례로 깜빡이며 고르기 · 도착 칸 통통 · 내려가는 점 꼬리 ---------- */
+.lad-start.scan { background: var(--mode-ladder); color: #fff; transform: translateX(-50%) scale(1.15); transition: transform .08s; }
+.lad-start.on { transform: translateX(-50%) scale(1.15); }
+.lad-dot { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--mode-ladder) 70%, transparent)); }
+.lad-trail { fill: none; stroke: var(--mode-ladder); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: .18; }
+.lad-tile.hit { animation: tileflip .45s ease-out, tilehop .55s .4s cubic-bezier(.3,1.6,.5,1); }
+@keyframes tilehop { 0% { transform: translateX(-50%) translateY(0); } 40% { transform: translateX(-50%) translateY(-8px); } 100% { transform: translateX(-50%) translateY(0); } }
+
+/* ---------- 김 대리: 시작할 때 모니터가 차례로 켜지고, 고른 줄 사람들이 환호하며 깡충 ---------- */
+.office.boot .of-mon { animation: monboot .5s steps(3, end) backwards; }   /* 끝난 뒤엔 놓아줘야 결과 창 뒤에서 숨길 수 있다 */
+.office.boot .of-mon:nth-of-type(2) { animation-delay: .12s; }
+.office.boot .of-mon:nth-of-type(3) { animation-delay: .24s; }
+.office.boot .of-mon:nth-of-type(4) { animation-delay: .36s; }
+.office.boot .of-mon:nth-of-type(5) { animation-delay: .48s; }
+@keyframes monboot { from { opacity: .25; } to { opacity: 1; } }
+.of-lane.cheer .of-qp { animation: hop .45s cubic-bezier(.3,1.6,.5,1) 2; }
+.of-lane.cheer g:nth-child(2) .of-qp { animation-delay: .08s; }
+.of-lane.cheer g:nth-child(3) .of-qp { animation-delay: .16s; }
+@keyframes hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.office.done .of-mon.win .of-screen { animation: screenping .5s ease-out 2; }
+@keyframes screenping { 0% { fill: var(--card); } 40% { fill: color-mix(in srgb, var(--green) 35%, var(--card)); } 100% { fill: var(--card); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .step1-leaving .cap-ball, .step.enter #pickedChips .cap-ball, .machine.kick .reels, .machine[data-mode="reach"] .reel.mid,
+  .stage.flash::after, .reels.win .reel.mid .item, .lad-tile.hit, .office.boot .of-mon, .of-lane.cheer .of-qp, .office.done .of-mon.win .of-screen { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .bubble { transform: none; opacity: 1; }
-  .char-big, .smoke { display: none; }
-  .pop-emoji { transform: translate(-50%, -50%); opacity: 1; }
 }
+/* ---------- 캡슐 이름 두 줄 · 줄 간격 넓게 ---------- */
+.caps { gap: 14px 8px; }
+#pickedChips { gap: 12px 6px; }
+.cap-name, #pickedChips .cap-name { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; height: 2.4em; display: block; word-break: keep-all; }
+.cap-vs, #pickedChips .cap-vs { align-self: flex-start; margin-top: 16px; }
+@media (max-height: 940px) {
+  .caps { gap: 12px 6px; }
+  #pickedChips { gap: 10px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .char-big { transform: none; opacity: 1; }
+  .char-big .cap-top { opacity: 0; }
+  .pop-emoji { transform: none; opacity: 1; }
+  .shadow { opacity: 1; }
+  .rays, .sparks, .smoke { display: none; }
+  .pop-tilt { transition: none; }
+}
+/* ---------- 캡슐 삭제 연출: 뚜껑이 열리고 음식이 연기와 함께 빠져나간 뒤, 자리가 접히며 사라진다 ---------- */
+.cap.leaving { pointer-events: none; overflow: visible; opacity: 0; width: 0 !important; margin-right: -8px; transition: width .35s .22s ease, margin-right .35s .22s ease, opacity .3s .22s ease; }
+.cap.leaving .cap-lid { transform: translateY(-100%); }
+.cap.leaving .cap-in { transform: translateY(-18px) scale(.45); opacity: 0; transition: transform .3s ease-in, opacity .26s ease-in; }
+.cap.leaving .cap-x, .cap.leaving .cap-name { opacity: 0; transition: opacity .15s; }
+.cap .cpuff { position: absolute; left: 50%; top: 22px; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 11%, var(--card)); opacity: 0; pointer-events: none; }
+.cap.leaving .cpuff { animation: cpuff .5s var(--d, 0s) ease-out forwards; }
+@keyframes cpuff { 0% { transform: translate(0, 0) scale(.4); opacity: .9; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.6); opacity: 0; } }
+
+/* ---------- 물음표 캡슐 아이콘: 아직 정해지지 않은 자리 ---------- */
+.myst { display: block; width: 100%; height: 100%; }
+.myst .m-lid { fill: color-mix(in srgb, var(--accent) 32%, transparent); }
+.myst .m-body { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.myst .m-seam { fill: var(--line); }
+.myst .m-q { fill: var(--accent); font-weight: 800; font-size: 12px; font-family: inherit; }
+.lad-tile .myst { width: 24px; height: 24px; }
+
+/* ---------- 룰렛 무대: 릴이 무대 높이에 맞게 꽉 차고, 위·아래 간격이 모두 12px ---------- */
+.stage-slot { gap: 12px; justify-content: center; }
+.lights { padding: 0 8px; height: 7px; }
+.reels { gap: 10px; }
+.reel { border-radius: 14px; }
+.reel::after { left: 5px; right: 5px; border-radius: 10px; }
+.reels.rowmode .item { flex-direction: row; gap: 5px; padding: 0 4px; }
+.reels.rowmode .item .ie { flex: none; width: 26px; height: 26px; display: grid; place-items: center; font-size: 22px; }
+.reels.rowmode .item .ie .emo { font-size: 22px; line-height: 1; }
+.reels.rowmode .item .in { font-size: 13px; min-width: 0; letter-spacing: -0.02em; }
+/* 결승 진출 카드: 높이 52px로 통일, 아이콘 + 이름 한 줄 */
+.vs { gap: 10px; }
+.fin { height: 52px; padding: 0 10px; flex-direction: row; justify-content: center; align-items: center; gap: 8px; border-radius: 14px; }
+.fin .fe { width: 28px; height: 28px; display: grid; place-items: center; font-size: 22px; line-height: 1; flex: none; }
+.fin .fe .emo { font-size: 22px; line-height: 1; }
+.fin .fn { font-size: 14px; font-weight: 700; }
+.fin .fl { display: none; }
+.fin.empty .fn { color: var(--muted); font-weight: 600; }
+.vs-mark { font-size: 14px; }
+/* 김 대리: 줄 선 사람의 작은 말풍선 */
+.of-say { opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+.of-say.on { opacity: 1; }
+.of-say rect, .of-say path { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+.of-say text { fill: var(--fg); font-size: 10.5px; font-weight: 600; }
+/* 사다리 도착 칸 연출: 뒤집히며 커져 나오는 동안 나머지는 흐려진다 */
+.lad-tile.zooming { animation: none !important; z-index: 5; will-change: transform, opacity; }
+.ladder.zoomout svg, .ladder.zoomout .lad-start, .ladder.zoomout .lad-tile:not(.hit) { opacity: .22; transition: opacity .4s ease; }
+/* ---------- 이름은 … 으로 자르지 않고 글자를 줄여서 다 보인다 ---------- */
+/* 캡슐 이름: 각 줄은 줄바꿈 없이, 칸 높이는 두 줄 높이(31px)로 고정 */
+.cap-name, #pickedChips .cap-name { white-space: nowrap; height: 31px; line-height: 15.5px; overflow: hidden; display: block; }
+.cap-name br { display: block; }
+.of-name { font-weight: 700; }
+/* 룰렛 릴: 아주 긴 이름은 9.5px 두 줄 */
+.reels .item .in.wrap, .reels.rowmode .item .in.wrap { font-size: 9px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; word-break: break-all; text-align: center; letter-spacing: -0.02em; }
+/* ==================== 확장 기능 UI ==================== */
+/* 캡슐 배지: 넣은 사람(왼쪽 위) · 최근 먹음(오른쪽 아래) */
+.cap-recent { position: absolute; right: 0; top: 34px; padding: 1px 5px; border-radius: 6px; background: var(--orange); color: #fff; font-size: 9px; font-weight: 800; line-height: 1.3; pointer-events: none; }
+#pickedChips .cap-recent { top: 28px; font-size: 8.5px; }
+.cap.recent .cap-ball, .cap.recent .cap-name { opacity: .45; }
+/* 최근 먹은 메뉴 빼기 스위치 */
+.recent-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; user-select: none; }
+.recent-row input { position: absolute; opacity: 0; width: 0; height: 0; }
+.recent-row .switch { flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--dot); position: relative; transition: background .2s; }
+.recent-row .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .2s; }
+.recent-row input:checked + .switch { background: var(--orange); }
+.recent-row input:checked + .switch::after { transform: translateX(14px); }
+.recent-row input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* 결과 창: 넣은 사람 · 공유 */
+.share-note { margin: -4px 0 0; font-size: 12.5px; font-weight: 500; color: var(--muted); text-align: center; }
+.share-note.warn { color: var(--red); }
+.sheet-actions .btn.share { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sheet-actions .btn.share svg { width: 16px; height: 16px; }
+/* ---------- 간격 넓히기 · 추천 '바꿈' 버튼 ---------- */
+.card.cand { gap: 18px; }
+.cand-zone { gap: 14px; }
+.sug-block { padding-top: 16px; gap: 0; }
+.recent-row { margin-top: 2px; }
+.sug.swap { border-style: solid; border-color: var(--line); background: var(--fill); color: var(--fg); }   /* 마지막 추천 칩 바로 뒤에 이어서 놓인다 */
+/* 일반 칩은 오른쪽에 + 배지가 있어 안쪽 여백이 비대칭(왼쪽 11 / 오른쪽 5)이지만, 바꿈 버튼은 배지가 없으니 양쪽을 같게 */
+.sug-row .sug.swap { padding-left: 11px; padding-right: 11px; }
+@media (max-height: 940px) { .sug-row .sug.swap { padding-left: 9px; padding-right: 9px; } }
+.sug.swap .em { display: grid; place-items: center; }
+.sug.swap .em svg { width: 15px; height: 15px; }
+.sug.swap:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: transparent; }
+@media (max-height: 940px) { .card.cand { gap: 16px; } .cand-zone { gap: 12px; } }
 </style>
 
 <main class="wrap">
   <header class="top">
     <div class="mascot-mini" id="mascotMini" aria-hidden="true"></div>
     <div>
-      <h1 aria-label="랜덤 음식 뽑기">랜덤 <span class="title-reel" aria-hidden="true"><span class="title-strip" id="titleStrip"><span>🍜</span></span></span> 뽑기</h1>
+      <h1 aria-label="랜덤 음식 뽑기">랜덤 <span class="title-reel" aria-hidden="true"><span class="title-strip" id="titleStrip"></span></span> 뽑기</h1>
       <p class="sub">먹고 싶은 메뉴를 적고 룰렛을 돌려 보세요.</p>
     </div>
   </header>
 
-  <section class="card cand" id="candCard" aria-labelledby="h-cand">
-    <div class="card-head">
-      <h2 id="h-cand">후보 메뉴</h2>
-      <div class="head-right">
-        <button class="reset-link" id="clearMenus" type="button">한 번에 지우기</button>
-        <span class="pill" id="modePill">양자택일</span>
-      </div>
-    </div>
-    <div class="cand-zone" id="candZone">
-      <form class="add" id="addForm" autocomplete="off">
-        <input id="menuInput" type="text" maxlength="14" placeholder="예: 김치찌개" aria-label="메뉴 이름">
-        <button class="btn-add" id="addBtn" type="submit">추가</button>
-      </form>
-      <p class="hint" id="hint" aria-live="polite"></p>
-      <ul class="chips" id="chips"></ul>
-    </div>
-    <div class="sug-block">
-      <div class="sug-head">
-        <h3 id="h-sug">추천 메뉴<span class="sug-tip">끌어서 놓거나 눌러서 추가</span></h3>
-        <div class="sug-actions">
-          <button class="reset-link" id="sugShuffle" type="button">다른 추천</button>
-          <button class="sug-more" id="sugMore" type="button" aria-expanded="false" aria-controls="sugList" aria-label="추천 메뉴 더 보기">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6 L8 10.5 L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <!-- STEP 1: 후보 메뉴 고르기 -->
+  <section class="step" id="step1" aria-label="1단계 메뉴 고르기">
+    <div class="card cand" id="candCard">
+      <div class="card-head">
+        <h2 id="h-cand">어떤 메뉴 중에 고를까요?</h2>
+        <div class="head-right">
+          <button class="icon-btn" id="onbOpen" type="button" aria-label="서비스 소개 다시 보기">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12" r=".9" fill="currentColor"/></svg>
+          </button>
+          <button class="icon-btn" id="clearMenus" type="button" aria-label="후보 메뉴 모두 지우기">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
       </div>
-      <div class="sug-list" id="sugList" role="list" aria-labelledby="h-sug"></div>
-    </div>
-  </section>
-
-<section class="card machine" id="machine" data-mode="idle" aria-label="뽑기">
-    <div class="card-head">
-      <div class="seg" role="tablist" aria-label="뽑기 방식">
-        <button type="button" role="tab" id="tabSlot" aria-selected="true" aria-controls="paneSlot">룰렛</button>
-        <button type="button" role="tab" id="tabLadder" aria-selected="false" aria-controls="paneLadder">사다리</button>
-        <button type="button" role="tab" id="tabOffice" aria-selected="false" aria-controls="paneOffice">김 대리<span class="new-badge">NEW</span></button>
+      <div class="cand-zone" id="candZone">
+        <form class="add" id="addForm" autocomplete="off">
+          <input id="menuInput" type="text" maxlength="14" placeholder="예: 김치찌개" aria-label="메뉴 이름">
+          <button class="btn-add" id="addBtn" type="submit">추가</button>
+        </form>
+        <p class="hint" id="hint" aria-live="polite"></p>
+        <ul class="chips" id="chips"></ul>
+        <label class="recent-row" id="recentRow" hidden><input type="checkbox" id="recentToggle"><span class="switch"></span><span id="recentText"></span></label>
       </div>
-      <span class="status" id="status" data-tone="idle" aria-live="polite">대기 중</span>
+      <div class="sug-block">
+        <div class="sug-list" id="sugList" role="list" aria-label="추천 메뉴"></div>
+      </div>
+      <button class="btn-spin btn-next" id="toPlay" type="button">다음</button>
     </div>
-    <div class="pager" id="pager">
-    <div class="pane" id="paneSlot" role="tabpanel" aria-labelledby="tabSlot">
-    <div class="lights" id="lightsTop" aria-hidden="true"></div>
-    <div class="reels" id="reels">
-      <div class="reel" id="reel0"><div class="strip" id="strip0"></div></div>
-      <div class="reel mid" id="reel1"><div class="strip" id="strip1"></div></div>
-      <div class="reel" id="reel2"><div class="strip" id="strip2"></div></div>
-    </div>
-    <div class="lights" id="lightsBot" aria-hidden="true"></div>
-    <div class="vs" id="vs">
-      <div class="fin empty" id="finA"><span class="fe">?</span><span class="fn">결승 진출 1</span><span class="fl">왼쪽 칸</span></div>
-      <span class="vs-mark">VS</span>
-      <div class="fin empty" id="finB"><span class="fe">?</span><span class="fn">결승 진출 2</span><span class="fl">오른쪽 칸</span></div>
-    </div>
-    <button class="btn-spin" id="spinBtn" type="button">돌리기</button>
-    <p class="foot-hint">양쪽 칸에서 결승에 오를 메뉴 2개를 뽑고, 가운데 칸에서 최종 메뉴를 정해요.<br>옆으로 넘기면 사다리 게임도 있어요.</p>
-    </div>
-    <div class="pane" id="paneLadder" role="tabpanel" aria-labelledby="tabLadder">
-      <div class="ladder" id="ladder"></div>
-      <button class="btn-spin" id="ladderBtn" type="button">랜덤 출발</button>
-      <p class="foot-hint">위의 번호를 눌러 출발할 곳을 고르거나 랜덤 출발을 눌러 보세요.<br>메뉴 자리는 판마다 새로 섞여요.</p>
-    </div>
-    <div class="pane" id="paneOffice" role="tabpanel" aria-labelledby="tabOffice">
-      <div class="office" id="office"></div>
-      <button class="btn-spin" id="officeBtn" type="button">김 대리에게 맡기기</button>
-      <p class="foot-hint">김 대리가 모니터를 번갈아 보며 고민하다가 하나를 골라 줘요.</p>
-    </div>
-    </div>
-    <div class="dots" aria-hidden="true"><span class="on" id="dot0"></span><span id="dot1"></span><span id="dot2"></span></div>
   </section>
 
-  <section class="history" aria-labelledby="h-hist">
-    <h2 id="h-hist">오늘 뽑은 메뉴</h2>
-    <ol id="hist"><li class="none">아직 뽑은 메뉴가 없어요.</li></ol>
+  <!-- STEP 2: 뽑기 방식 고르고 뽑기 -->
+  <section class="step" id="step2" hidden aria-label="2단계 뽑기">
+    <div class="card picked">
+      <div class="picked-head">
+        <button class="icon-btn" id="backBtn" type="button" aria-label="메뉴 고르기로 돌아가기">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h2>고른 메뉴</h2>
+        <span class="pill" id="modePill">6개 중 1개</span>
+      </div>
+      <ul class="chips" id="pickedChips"></ul>
+      <p class="picked-note" id="pickedNote" hidden></p>
+    </div>
+
+    <div class="card machine" id="machine" data-mode="idle" aria-label="뽑기">
+      <div class="card-head">
+        <div class="seg" role="tablist" aria-label="뽑기 방식">
+          <button type="button" role="tab" id="tabSlot" aria-selected="true" aria-controls="paneSlot">룰렛</button>
+          <button type="button" role="tab" id="tabLadder" aria-selected="false" aria-controls="paneLadder">사다리</button>
+          <button type="button" role="tab" id="tabOffice" aria-selected="false" aria-controls="paneOffice">김 대리<span class="new-badge">NEW</span></button>
+        </div>
+        <span class="status" id="status" data-tone="idle" aria-live="polite">대기 중</span>
+      </div>
+      <div class="pager" id="pager">
+        <div class="pane" id="paneSlot" role="tabpanel" aria-labelledby="tabSlot">
+          <div class="stage stage-slot">
+            <div class="lights" id="lightsTop" aria-hidden="true"></div>
+            <div class="reels" id="reels">
+              <div class="reel" id="reel0"><div class="strip" id="strip0"></div></div>
+              <div class="reel mid" id="reel1"><div class="strip" id="strip1"></div></div>
+              <div class="reel" id="reel2"><div class="strip" id="strip2"></div></div>
+            </div>
+            <div class="lights" id="lightsBot" aria-hidden="true"></div>
+            <div class="vs" id="vs">
+              <div class="fin empty" id="finA"><span class="fe"></span><span class="fn">결승 진출 1</span><span class="fl">왼쪽 칸</span></div>
+              <span class="vs-mark">VS</span>
+              <div class="fin empty" id="finB"><span class="fe"></span><span class="fn">결승 진출 2</span><span class="fl">오른쪽 칸</span></div>
+            </div>
+          </div>
+          <button class="btn-spin" id="spinBtn" type="button">돌리기</button>
+        </div>
+        <div class="pane" id="paneLadder" role="tabpanel" aria-labelledby="tabLadder">
+          <div class="stage stage-ladder"><div class="ladder" id="ladder"></div></div>
+          <button class="btn-spin" id="ladderBtn" type="button">랜덤 출발</button>
+        </div>
+        <div class="pane" id="paneOffice" role="tabpanel" aria-labelledby="tabOffice">
+          <div class="stage stage-office"><div class="office" id="office"></div></div>
+          <button class="btn-spin" id="officeBtn" type="button">김 대리에게 맡기기</button>
+        </div>
+      </div>
+      <div class="dots" aria-hidden="true"><span class="on" id="dot0"></span><span id="dot1"></span><span id="dot2"></span></div>
+    </div>
   </section>
-  <button class="reset-link onb-reopen" id="onbOpen" type="button">서비스 소개 다시 보기</button>
+
 </main>
 
 <div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbT1">
@@ -761,9 +1059,9 @@ html { overscroll-behavior-y: none; }
         <div class="onb-art">
           <div class="onb-mascot" id="onbMascot" aria-hidden="true"></div>
           <div class="onb-tags">
-            <span><span class="em">🏢</span>회사</span>
-            <span><span class="em">🎓</span>학식</span>
-            <span><span class="em">🛵</span>배달</span>
+            <span><span class="em" data-ic="🏢"></span>회사</span>
+            <span><span class="em" data-ic="🎓"></span>학식</span>
+            <span><span class="em" data-ic="🛵"></span>배달</span>
           </div>
         </div>
         <p class="onb-eyebrow">이럴 때 써 보세요</p>
@@ -773,10 +1071,10 @@ html { overscroll-behavior-y: none; }
       <section class="onb-slide" aria-label="2 / 3">
         <div class="onb-art">
           <div class="onb-emojis" aria-hidden="true">
-            <span class="em e1">🍰</span><span class="em e2">☕</span><span class="em e3">🧋</span><span class="em e4">🍩</span><span class="em e5">🍦</span>
+            <span class="em e1" data-ic="🍰"></span><span class="em e2" data-ic="☕"></span><span class="em e3" data-ic="🧋"></span><span class="em e4" data-ic="🍩"></span><span class="em e5" data-ic="🍦"></span>
           </div>
           <div class="onb-vs" aria-hidden="true">
-            <span><span class="em">☕</span>아메리카노</span><b>VS</b><span><span class="em">🧋</span>버블티</span>
+            <span><span class="em" data-ic="☕"></span>아메리카노</span><b>VS</b><span><span class="em" data-ic="🧋"></span>버블티</span>
           </div>
         </div>
         <p class="onb-eyebrow">메뉴라면 뭐든 좋아요</p>
@@ -787,9 +1085,9 @@ html { overscroll-behavior-y: none; }
         <p class="onb-eyebrow onb-eyebrow-top">사용 방법</p>
         <h2 class="onb-title">이렇게 써 보세요</h2>
         <ol class="onb-steps">
-          <li><span class="no">1</span><span><b>메뉴 넣기</b>먹고 싶은 메뉴를 적고 떠오르지 않으면 추천 메뉴에서 골라요.<span class="onb-note">(아직 김 대리는 3개까지만 고민해요!)</span></span></li>
+          <li><span class="no">1</span><span><b>메뉴 넣기</b>먹고 싶은 메뉴를 적고 떠오르지 않으면 추천 메뉴에서 골라요.</span></li>
           <li><span class="no">2</span><span><b>방식 고르기</b>원하는 뽑기 방식을 골라요.
-            <span class="onb-modes"><i class="m1">룰렛</i><i class="m2">사다리</i><i class="m3">김 대리</i></span></span></li>
+            <span class="onb-modes"><i class="m1">룰렛</i><i class="m2">사다리</i><i class="m3">김 대리</i></span><span class="onb-note">(아직 김 대리는 5개까지만 고민해요!)</span></span></li>
           <li><span class="no">3</span><span><b>뽑기</b>버튼을 누르면 재밌게 메뉴를 골라 줘요.</span></li>
         </ol>
       </section>
@@ -807,16 +1105,20 @@ html { overscroll-behavior-y: none; }
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tName">
     <div class="hero">
       <div class="bubble" id="bubble">이거 먹어!</div>
-      <div class="char-wrap" aria-hidden="true">
+      <div class="char-wrap" id="charWrap" aria-hidden="true">
+        <div class="rays"></div>
         <div class="char-big" id="charBig"></div>
         <div class="smoke">
-          <i style="--dx:-58px;--dy:-30px;--d:0s"></i><i style="--dx:56px;--dy:-34px;--d:.04s"></i>
-          <i style="--dx:-66px;--dy:22px;--d:.08s"></i><i style="--dx:64px;--dy:26px;--d:.02s"></i>
-          <i style="--dx:-20px;--dy:-62px;--d:.06s"></i><i style="--dx:24px;--dy:58px;--d:.1s"></i>
-          <i style="--dx:0px;--dy:0px;--d:0s"></i>
+          <i style="--dx:-46px;--dy:-40px;--d:0s"></i><i style="--dx:44px;--dy:-44px;--d:.04s"></i>
+          <i style="--dx:-18px;--dy:-66px;--d:.08s"></i><i style="--dx:20px;--dy:-62px;--d:.02s"></i>
         </div>
-        <img class="pop-emoji" id="popEmoji" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
-
+        <div class="sparks" id="sparks">
+          <i style="--a:-80deg;--d:0s"></i><i style="--a:-60deg;--d:.05s"></i><i style="--a:-40deg;--d:.02s"></i><i style="--a:-20deg;--d:.07s"></i>
+          <i style="--a:0deg;--d:.03s"></i><i style="--a:20deg;--d:.06s"></i><i style="--a:40deg;--d:.01s"></i><i style="--a:60deg;--d:.08s"></i>
+          <i style="--a:80deg;--d:.04s"></i><i style="--a:-100deg;--d:.09s"></i><i style="--a:100deg;--d:.05s"></i><i style="--a:-10deg;--d:.11s"></i>
+        </div>
+        <div class="shadow"></div>
+        <div class="pop-wrap" id="popWrap"><div class="pop-tilt" id="popTilt"><img class="pop-emoji" id="popEmoji" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div></div>
       </div>
     </div>
     <div class="ticket">
@@ -829,6 +1131,8 @@ html { overscroll-behavior-y: none; }
     <div class="sheet-actions">
       <button class="btn primary" id="btnOk" type="button">이걸로 결정</button>
       <button class="btn plain" id="btnAgain" type="button">다시 돌리기</button>
+      <button class="btn plain share" id="btnShare" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.5l3-3 3 3M3.5 9v3.5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>결과 공유</button>
+      <p class="share-note" id="shareNote" hidden></p>
     </div>
   </div>
 </div>
@@ -848,18 +1152,18 @@ const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return (c >= 0
 /* 이모지 사전: 이모지 → 키워드들. 한국어 음식 이름은 뒤에 오는 말이 요리 종류를 정하므로
    (김치'찌개', 돈까스'김밥', 치킨'버거') 이름 끝에 가장 가깝게 끝나는 키워드를 고르고, 같으면 더 긴 키워드를 고른다. */
 const EMOJI_DICT = {
-  '🍜': '국수 칼국수 잔치국수 콩국수 비빔국수 냉면 물냉면 비빔냉면 막국수 밀면 쫄면 라면 라멘 우동 소바 쌀국수 짬뽕 울면 누들 탄탄면 마라면 ramen pho udon noodle',
-  '🍝': '짜장 짜장면 짜파게티 간짜장 파스타 스파게티 까르보나라 알리오올리오 봉골레 라자냐 pasta',
-  '🍲': '찌개 김치찌개 된장찌개 순두부 부대찌개 탕 국 국밥 해장국 순대국 설렁탕 곰탕 갈비탕 감자탕 삼계탕 추어탕 육개장 전골 매운탕 뼈해장국',
+  '🍜': '국수 칼국수 잔치국수 콩국수 비빔국수 냉면 물냉면 비빔냉면 막국수 밀면 쫄면 라면 라멘 우동 소바 쌀국수 짬뽕 울면 누들 탄탄면 마라면 ramen pho udon noodle 분짜 팟타이',
+  '🍝': '파스타 스파게티 까르보나라 알리오올리오 봉골레 라자냐 pasta',
+  '🍲': '찌개 김치찌개 된장찌개 순두부 부대찌개 탕 국 국밥 해장국 순대국 설렁탕 곰탕 갈비탕 감자탕 삼계탕 추어탕 육개장 전골 매운탕 뼈해장국 마라탕',
   '🫕': '샤브샤브 훠궈 퐁듀 스키야키',
-  '🌶️': '떡볶이 엽떡 로제떡볶이 마라 마라탕 마라샹궈',
-  '🔥': '곱창 막창 대창 불닭 닭발 숯불 화로',
-  '🍗': '치킨 후라이드 양념치킨 닭강정 닭갈비 찜닭 닭다리 닭꼬치 통닭 chicken',
+  '🌶️': '마라 매운',
+  '🔥': '불닭 숯불 화로',
+  '🍗': '치킨 후라이드 양념치킨 닭강정 닭다리 닭꼬치 통닭 닭발 chicken',
   '🍕': '피자 pizza',
   '🍔': '버거 햄버거 burger 맥도날드 버거킹',
   '🍟': '감자튀김 프렌치프라이 fries',
-  '🌭': '핫도그 소시지 순대',
-  '🍙': '김밥 주먹밥 삼각김밥 오니기리 꼬마김밥 충무김밥',
+  '🌭': '핫도그 소시지',
+  '🍙': '주먹밥 삼각김밥 오니기리 밥버거',
   '🍣': '초밥 스시 사시미 연어 sushi 오마카세',
   '🐟': '회 물회 생선 고등어 갈치 생선구이',
   '🦐': '새우 쉬림프 감바스',
@@ -870,12 +1174,12 @@ const EMOJI_DICT = {
   '🦑': '오징어 오징어볶음',
   '🥩': '고기 소고기 한우 갈비 떡갈비 스테이크 육회 불고기 차돌 차돌박이 등심 안심 steak',
   '🥓': '삼겹살 오겹살 대패 대패삼겹살 베이컨',
-  '🍖': '족발 보쌈 제육 제육볶음 수육 돼지갈비 립 바베큐 탕수육 양갈비',
+  '🍖': '족발 보쌈 수육 돼지갈비 립 바베큐 양갈비',
   '🍢': '어묵 오뎅 꼬치 양꼬치 분식',
-  '🍱': '돈까스 돈가스 카츠 도시락 정식 벤또',
+  '🍱': '도시락 정식 벤또',
   '🍛': '카레 커리 하이라이스 curry',
-  '🍚': '밥 덮밥 비빔밥 볶음밥 규동 사케동 쌈밥 밥버거 한식 집밥 백반',
-  '🍳': '오므라이스 계란 계란말이 에그 브런치 계란후라이',
+  '🍚': '밥 덮밥 규동 사케동 한식 집밥 백반',
+  '🍳': '계란 에그 브런치 계란후라이',
   '🍤': '튀김 새우튀김 텐동 덴뿌라 텐푸라',
   '🥗': '샐러드 포케 샐러드볼 salad poke',
   '🥟': '만두 딤섬 교자 샤오롱바오 군만두 물만두 중식 중국집',
@@ -883,14 +1187,17 @@ const EMOJI_DICT = {
   '🍞': '토스트 식빵',
   '🥐': '빵 크루아상 베이커리 빵집',
   '🥯': '베이글',
-  '🥞': '팬케이크 전 파전 해물파전 부침개 빈대떡 김치전',
+  '🥞': '팬케이크 핫케이크',
+  '🫓': '전 파전 해물파전 부침개 빈대떡 김치전 감자전 녹두전',
   '🧇': '와플',
   '🌮': '타코 taco',
   '🌯': '부리또 브리또 burrito',
   '🥙': '케밥 팔라펠 kebab',
-  '🥘': '빠에야 리조또',
+  '🥘': '빠에야 리조또 마라샹궈 닭갈비 찜닭',
   '🥣': '죽 전복죽 호박죽 시리얼 그래놀라',
-  '🥢': '분짜 반미 팟타이 쌀국숫집',
+  '🥢': '쌀국숫집',
+  '🥖': '반미 바게트',
+  '🥬': '쌈밥 쌈',
   '🍡': '떡 경단 탕후루',
   '🍰': '케이크 디저트 cake',
   '🍩': '도넛 donut',
@@ -906,6 +1213,19 @@ const EMOJI_DICT = {
   '🏪': '편의점',
   '🛵': '배달',
   '🫥': '굶기 굶자 굶어 다이어트',
+  // 알맞은 이모지가 없는 한국 음식은 직접 그린 아이콘(CUSTOM_ICONS)을 쓴다
+  'k:bibimbap': '비빔밥 돌솥비빔밥',
+  'k:gimbap': '김밥 꼬마김밥 충무김밥 참치김밥',
+  'k:tteokbokki': '떡볶이 엽떡 로제떡볶이 국물떡볶이',
+  'k:jjajang': '짜장 짜장면 짜파게티 간짜장 짜장밥',
+  'k:donkatsu': '돈까스 돈가스 카츠 까스 치즈돈까스',
+  'k:jeyuk': '제육 제육볶음 제육덮밥',
+  'k:sundae': '순대 순대볶음',
+  'k:tangsuyuk': '탕수육 꿔바로우',
+  'k:gopchang': '곱창 막창 대창',
+  'k:friedrice': '볶음밥 김치볶음밥 새우볶음밥',
+  'k:omurice': '오므라이스',
+  'k:gyeranmari': '계란말이',
 };
 const EMOJI_KEYS = Object.entries(EMOJI_DICT).flatMap(([e, words]) => words.split(' ').map(w => [w.toLowerCase(), e]));
 function bestMatch(name, pairs) {
@@ -924,6 +1244,111 @@ const emojiCache = new Map();
 function emojiFor(name) {
   if (!emojiCache.has(name)) { const b = bestMatch(name, EMOJI_KEYS); emojiCache.set(name, b ? b.v : '🍽️'); }
   return emojiCache.get(name);
+}
+
+/* ---------- 음식 아이콘: Google Noto Color Emoji + 직접 그린 한국 음식 아이콘 ----------
+   (Safari 등 이 글꼴을 못 쓰는 브라우저는 기기 기본 컬러 이모지로 그린다)
+   EMOJI_DICT 가 메뉴 이름 → 이모지(또는 'k:…' 열쇠)를 고르고, 화면에는 아래 함수로 그린다.
+   유니코드에 알맞은 이모지가 없는 음식(비빔밥·김밥·떡볶이 등)은 같은 느낌으로 직접 그렸다 (64×64). */
+const EMOJI_FONT = '"Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+const PLATE = '<ellipse cx="32" cy="43" rx="29" ry="14" fill="#DADAE2"/><ellipse cx="32" cy="41" rx="29" ry="13" fill="#FBFBFD"/><ellipse cx="32" cy="40" rx="21" ry="8.5" fill="#F1F1F5"/>';
+const gimbapSlice = (x, y, r) => `<circle cx="${x}" cy="${y + 1.5}" r="${r}" fill="#0F1712"/><circle cx="${x}" cy="${y}" r="${r}" fill="#22302A"/><circle cx="${x}" cy="${y}" r="${r - 2.2}" fill="#FBF8F1"/>`
+  + `<rect x="${x - 4.6}" y="${y - 4.2}" width="3" height="8.4" rx="1.2" fill="#F9C846"/><rect x="${x - 1.3}" y="${y - 4.2}" width="2.6" height="8.4" rx="1.2" fill="#F08A24"/>`
+  + `<rect x="${x + 1.7}" y="${y - 4.2}" width="2.6" height="8.4" rx="1.2" fill="#3E8E3A"/><circle cx="${x}" cy="${y + 5.6}" r="1.7" fill="#F28BA8"/><circle cx="${x - 3}" cy="${y - 6}" r=".8" fill="#E8E2D2"/>`;
+const eggRoll = (x, y) => `<rect x="${x}" y="${y + 1.5}" width="15" height="19" rx="6" fill="#E0A21C"/><rect x="${x}" y="${y}" width="15" height="19" rx="6" fill="#FBD04A"/>`
+  + `<path d="M${x + 4.5} ${y + 8} q3 -3.5 6 0 q2 4.5 -2.5 6 q-3.2 .8 -3 -2.4 q.4 -2 2.6 -1.6" stroke="#EAA51F" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
+  + `<circle cx="${x + 4}" cy="${y + 4}" r=".9" fill="#4CAF50"/><circle cx="${x + 11}" cy="${y + 15}" r=".9" fill="#F0772E"/><circle cx="${x + 10.5}" cy="${y + 4.5}" r=".8" fill="#4CAF50"/>`;
+const CUSTOM_ICONS = {
+  'k:bibimbap': `<path d="M6 30c0 15 11.6 27 26 27s26-12 26-27z" fill="#2B2422"/><path d="M10 35c2.5 10 10.5 17 21 17.5" stroke="#4A3F3B" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    + `<ellipse cx="32" cy="30" rx="26.5" ry="11" fill="#4A3F3B"/><ellipse cx="32" cy="29.5" rx="23" ry="8.8" fill="#F7F2E8"/>`
+    + `<path d="M11 30c2-5.5 8.5-8 13-5.5-1 4.5-6 7.5-13 5.5z" fill="#3E8E3A"/><path d="M14 28.5c2-1.5 5-2 7-1.5" stroke="#5DB352" stroke-width="1.2" fill="none" stroke-linecap="round"/>`
+    + `<path d="M24 21.6c4-1.2 9.5-1.2 13 0l-1.2 4c-3.2-1-7.4-1-10.6 0z" fill="#F08A24"/>`
+    + `<path d="M40.5 22.5c4.5 0 8.5 2.2 10.5 5.5M39.5 25.8c4.2 0 7.6 2 9.6 4.4" stroke="#F1E3A0" stroke-width="2.4" stroke-linecap="round" fill="none"/>`
+    + `<path d="M15.5 33.5c3.5 2.3 8.5 3.2 12 2.2l-1 3c-4.4.4-8.6-.8-11-3z" fill="#7A4E2E"/><path d="M37.5 35.3c4.6.3 9.5-1 12.8-4.2l1.1 3c-3.4 3-8.4 4.4-13.5 4.4z" fill="#A83A2A"/>`
+    + `<path d="M23.4 31.2c1.6-1.6 4.4-1.6 5.6 0-1.2 1.8-4 1.8-5.6 0z" fill="#D7261E"/>`
+    + `<ellipse cx="32.5" cy="28.6" rx="7.8" ry="4.4" fill="#FFFFFF"/><circle cx="32.5" cy="28.3" r="3.1" fill="#FFAE1A"/><circle cx="31.4" cy="27.4" r="1.1" fill="#FFE08A"/>`,
+  'k:gimbap': gimbapSlice(21, 24, 11.5) + gimbapSlice(43, 24, 11.5) + gimbapSlice(32, 41, 12.5),
+  'k:tteokbokki': PLATE + `<ellipse cx="32" cy="38" rx="22.5" ry="10.5" fill="#C92C15"/><ellipse cx="29" cy="36.5" rx="16" ry="6.4" fill="#E2482A"/>`
+    + `<g transform="rotate(-18 25 33)"><rect x="17" y="29.5" width="16" height="6.6" rx="3.3" fill="#F45B3B"/><rect x="18.5" y="30.3" width="12" height="1.8" rx=".9" fill="#FF9A80"/></g>`
+    + `<g transform="rotate(12 39 31)"><rect x="31" y="28" width="16" height="6.6" rx="3.3" fill="#F45B3B"/><rect x="32.5" y="28.8" width="12" height="1.8" rx=".9" fill="#FF9A80"/></g>`
+    + `<g transform="rotate(4 30 41)"><rect x="22" y="38" width="16" height="6.6" rx="3.3" fill="#EE5233"/><rect x="23.5" y="38.8" width="12" height="1.8" rx=".9" fill="#FF9A80"/></g>`
+    + `<path d="M12 39.5l9-5.2 2.8 7.6z" fill="#F2C27A"/><path d="M14 39l6-3.4" stroke="#FBE0B0" stroke-width="1.2" stroke-linecap="round"/>`
+    + `<ellipse cx="46.5" cy="38.5" rx="6.4" ry="4.8" fill="#FFFFFF"/><circle cx="46.5" cy="38.5" r="2.6" fill="#FFAE1A"/>`
+    + `<rect x="34" y="23.5" width="5.5" height="2.2" rx="1.1" fill="#4CAF50"/><rect x="18" y="44" width="5.5" height="2.2" rx="1.1" fill="#4CAF50"/><circle cx="27" cy="34" r=".8" fill="#FFF3D6"/><circle cx="41" cy="36" r=".8" fill="#FFF3D6"/>`,
+  'k:jjajang': `<path d="M45 4L36 27M51 6L41 28" stroke="#C0894F" stroke-width="2.6" stroke-linecap="round"/>`
+    + `<path d="M5 28c0 16 12 28 27 28s27-12 27-28z" fill="#EFEFF4"/><path d="M10 34c3 10 11 16.5 21.5 17" stroke="#FFFFFF" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    + `<ellipse cx="32" cy="28" rx="27" ry="10.5" fill="#FFFFFF"/><ellipse cx="32" cy="28" rx="27" ry="10.5" fill="none" stroke="#4F7FE0" stroke-width="1.6"/>`
+    + `<ellipse cx="32" cy="28.3" rx="22.5" ry="8.2" fill="#F2CF7E"/><path d="M13 29c4 2.6 10 3.5 16 3.3M36 33c5-.5 10-1.8 13.5-4" stroke="#E2B55A" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
+    + `<path d="M16 27c2-6.5 28-6.5 32 0 1.2 3.4-4.2 6.2-16 6.2S14.8 30.4 16 27z" fill="#3A2216"/><path d="M21.5 24.4c4.4-2.2 15-2.2 19.6 0" stroke="#6E4632" stroke-width="2.2" stroke-linecap="round" fill="none"/>`
+    + `<rect x="26" y="26.5" width="3.2" height="3" rx="1" fill="#7E553D"/><rect x="34.5" y="27.5" width="3.2" height="3" rx="1" fill="#7E553D"/>`
+    + `<path d="M23 21.5l9.5 2.8M29.5 19.8l9.5 2.8" stroke="#6CC04A" stroke-width="2.2" stroke-linecap="round"/>`,
+  'k:donkatsu': PLATE + `<ellipse cx="47" cy="36" rx="10.5" ry="6.4" fill="#CFEAA8"/><path d="M39.5 35c4.5 2 9.5 2 14 0M40.5 38.3c4.5 1.2 8.6 1 12-1" stroke="#9DCB5E" stroke-width="1.3" fill="none" stroke-linecap="round"/>`
+    + `<path d="M8 37c0-8.5 6.5-14.5 17-15.5 9.5-.8 16.5 4 16.5 11.3 0 7.4-8.5 11.6-18 11.6S8 44.3 8 37z" fill="#C97A22"/><path d="M8.6 35.5c0-8 6.4-13.4 16.4-14.3 9-.8 15.6 3.6 15.6 10.4 0 6.6-8 10.6-17 10.6S8.6 41.7 8.6 35.5z" fill="#DC8E2E"/>`
+    + `<path d="M12.5 32c2.2-6 8.4-9.6 15-9.6 7 0 11.8 3.6 11.8 7.8" stroke="#EDB055" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    + `<path d="M16.5 24.8l3.2 16.2M23.6 22l2.1 19.8M30.6 22.2l1.1 19.4M36.8 25.4l-.6 14.8" stroke="#F3DCC4" stroke-width="1.7"/>`
+    + `<path d="M12 30c3-2 5 2 8 0s5 2 8 0 5 2 8 0" stroke="#5A2E17" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    + `<circle cx="14" cy="38" r=".9" fill="#F2C27A"/><circle cx="21" cy="40" r=".9" fill="#F2C27A"/><circle cx="34" cy="37" r=".9" fill="#F2C27A"/>`,
+  'k:jeyuk': PLATE + `<path d="M11 37c2-6.5 9-8.5 14.5-6.5 3-4.4 11.5-4.4 14.5 0 5.2-1.2 10.5 3 10.5 8.5 0 5.4-8.4 8.5-20 8.5S9 43.5 11 37z" fill="#B22F18"/>`
+    + `<path d="M11.6 35.6c2-6 8.8-8 14-6 3-4 11-4 14 0 5-1 10 2.8 10 7.8" stroke="#D2431F" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    + `<path d="M17 33c3-2.2 6.4-2.2 9.4 0M30 28.8c3-1.2 6.4-1 8.6 1M38.5 34c3-1 6.4 0 8.6 2.2" stroke="#F07048" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+    + `<path d="M21 41.5c3.2-2.2 7.6-2.2 9.8 0M33.5 42.5c2.2-2.2 5.6-2.2 7.6 0" stroke="#F7F0E6" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+    + `<rect x="27" y="35" width="6" height="2.2" rx="1.1" fill="#43A047" transform="rotate(20 30 36)"/><rect x="41" y="39" width="6" height="2.2" rx="1.1" fill="#43A047"/>`
+    + `<ellipse cx="23" cy="36" rx="1" ry=".55" fill="#FFF3D6"/><ellipse cx="35" cy="33" rx="1" ry=".55" fill="#FFF3D6"/><ellipse cx="44" cy="36" rx="1" ry=".55" fill="#FFF3D6"/>`,
+  'k:sundae': PLATE + `<g transform="rotate(-12 31 27)"><rect x="9" y="21" width="44" height="12" rx="6" fill="#3B232D"/><rect x="12" y="22.6" width="36" height="2.4" rx="1.2" fill="#6A4555"/></g>`
+    + [[19, 40], [32, 43], [45, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y + 1.2}" r="8" fill="#2A1820"/><circle cx="${x}" cy="${y}" r="8" fill="#3D2530"/><circle cx="${x}" cy="${y}" r="6.3" fill="#5E3A49"/>`
+      + `<circle cx="${x - 2.4}" cy="${y - 1.6}" r="1" fill="#9A7383"/><circle cx="${x + 2}" cy="${y + 1.4}" r="1.1" fill="#E8D8DC"/><circle cx="${x + 1.6}" cy="${y - 2.6}" r=".8" fill="#9A7383"/><circle cx="${x - 1.8}" cy="${y + 2.6}" r=".8" fill="#E8D8DC"/>`).join(''),
+  'k:tangsuyuk': PLATE + `<path d="M11 38c0-4 4-6.5 8.5-5.5 2-3.4 7.6-3.4 9.6 0 3.2-1.2 7.6 1 7.6 4.6 0 4.2-4.4 6.4-12.8 6.4S11 41.2 11 38z" fill="#D9932E"/>`
+    + `<path d="M28 39c0-4 4-6.5 8.5-5.5 2-3.4 7.6-3.4 9.6 0 3.2-1.2 7.6 1 7.6 4.6 0 4.2-4.4 6.4-12.8 6.4S28 42.2 28 39z" fill="#E3A23A"/>`
+    + `<path d="M19 31c0-4 4-6.5 8.5-5.5 2-3.4 7.6-3.4 9.6 0 3.2-1.2 7.6 1 7.6 4.6 0 4.2-4.4 6.4-12.8 6.4S19 34.2 19 31z" fill="#ECAE45"/>`
+    + `<path d="M19 30c6-4.4 19-4.4 25.5 1.6 3 3.2-2 6.4-12.8 6.4S16 34.4 19 30z" fill="#F27C3A" opacity=".88"/><path d="M24.5 30.6c4.4-2 10.6-2 14 0" stroke="#FFB98A" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    + `<rect x="28" y="30.5" width="5.5" height="2.2" rx="1" fill="#6CC04A"/><rect x="35.5" y="33" width="4.4" height="2.2" rx="1" fill="#F7A33A"/><ellipse cx="24" cy="33" rx="2.6" ry="1.5" fill="#2B2B2E"/>`
+    + `<circle cx="15" cy="39" r=".9" fill="#F5CB7E"/><circle cx="34" cy="41" r=".9" fill="#F5CB7E"/><circle cx="46" cy="39" r=".9" fill="#F5CB7E"/>`,
+  'k:gopchang': `<ellipse cx="32" cy="40" rx="29" ry="15" fill="#1F1F22"/><ellipse cx="32" cy="38" rx="27.5" ry="13.5" fill="#3E3E43"/><path d="M8 38h48M10 33h44M10 43h44" stroke="#4E4E54" stroke-width="1"/>`
+    + `<path d="M13 37c3-6.5 9.5-6.5 11.5 0s8.5 6.5 11.5 0" stroke="#B9763A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M13 37c3-6.5 9.5-6.5 11.5 0s8.5 6.5 11.5 0" stroke="#DCA05E" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14.5 34.6c2.4-3.6 6.4-3.8 8.4-.4" stroke="#F6CC94" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+    + `<path d="M30 44c3-4.5 8.5-4.5 10.5 0s7.5 4.5 10.5-1" stroke="#B9763A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 44c3-4.5 8.5-4.5 10.5 0s7.5 4.5 10.5-1" stroke="#DCA05E" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    + `<path d="M39 29.5c3-3.4 7.6-2.4 9.6 1.2" stroke="#B9763A" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M39 29.5c3-3.4 7.6-2.4 9.6 1.2" stroke="#DCA05E" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    + `<circle cx="22" cy="44" r="1.8" fill="none" stroke="#5DBB63" stroke-width="1.4"/><circle cx="30" cy="30" r="1.8" fill="none" stroke="#5DBB63" stroke-width="1.4"/>`,
+  'k:friedrice': PLATE + `<path d="M10 40c1-10.5 10-16.5 22-16.5s21 6 22 16.5c-6 4-14 5-22 5s-16-1-22-5z" fill="#EDB84E"/><path d="M12 38c2-8 10-12.5 20-12.5" stroke="#F7D27A" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    + `<circle cx="16" cy="38" r="1.8" fill="#4CAF50"/><circle cx="27" cy="41" r="1.8" fill="#4CAF50"/><circle cx="44" cy="38" r="1.8" fill="#4CAF50"/><rect x="21" y="34" width="3" height="3" rx=".8" fill="#F0772E"/><rect x="37" y="40" width="3" height="3" rx=".8" fill="#F0772E"/><rect x="47" y="34" width="2.6" height="2.6" rx=".8" fill="#E9502E"/>`
+    + `<path d="M19 26c0-5.4 6.4-8.4 13-7.6 6.6-.8 13 2.2 13 7.6 0 5.2-6.4 7.6-13 7.6S19 31.2 19 26z" fill="#FFFFFF"/><circle cx="32" cy="25.2" r="4.4" fill="#FFAE1A"/><circle cx="30.8" cy="24" r="1.4" fill="#FFE08A"/>`,
+  'k:omurice': PLATE + `<path d="M10 35c0-8 10-14 22-14s22 6 22 14-10 12-22 12-22-4-22-12z" fill="#E2A417"/><path d="M10.4 33.6c0-7.6 9.8-12.8 21.6-12.8s21.6 5.2 21.6 12.8c0 6.6-9.8 10.6-21.6 10.6S10.4 40.2 10.4 33.6z" fill="#F9C62E"/>`
+    + `<ellipse cx="23" cy="28.5" rx="9" ry="3.4" fill="#FFE27A" transform="rotate(-8 23 28.5)"/>`
+    + `<path d="M17 33c3-3 5 3 8 0s5 3 8 0 5 3 8 0 4 2.4 6 0" stroke="#D7261E" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="27" r="1.8" fill="#43A047"/><circle cx="46.5" cy="28.5" r="1.4" fill="#43A047"/>`,
+  'k:gyeranmari': PLATE + eggRoll(9, 23) + eggRoll(24.5, 21.5) + eggRoll(40, 23),
+};
+const isCustom = e => Object.prototype.hasOwnProperty.call(CUSTOM_ICONS, e);
+const customSVG = (e, extra = '') => `<svg viewBox="0 0 64 64" ${extra} aria-hidden="true">${CUSTOM_ICONS[e]}</svg>`;
+const iconSVG = e => isCustom(e)
+  ? `<span class="emo cust" aria-hidden="true">${customSVG(e)}</span>`
+  : `<span class="emo" aria-hidden="true">${e || '🍽️'}</span>`;   // 이름은 예전 그대로 둠
+const icon = name => iconSVG(emojiFor(name));
+// 김 대리 모니터(SVG 안)에 그릴 아이콘
+const iconInSVG = (e, cx, cy, s) => isCustom(e)
+  ? `<svg x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}" viewBox="0 0 64 64">${CUSTOM_ICONS[e]}</svg>`
+  : `<text x="${cx}" y="${cy + s * 0.04}" style="font-size:${s * 0.9}px" text-anchor="middle" dominant-baseline="middle">${e}</text>`;
+// 결과 창의 큰 이모지: 글꼴이 준비되면 캔버스에 한 번 그려 이미지로 쓴다 (움직일 때 버벅이지 않게)
+const emojiImgCache = new Map();
+function emojiImage(e) {
+  if (isCustom(e)) return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(customSVG(e, 'xmlns="http://www.w3.org/2000/svg" width="272" height="272"'));
+  if (emojiImgCache.has(e)) return emojiImgCache.get(e);
+  let url = '';
+  try {
+    const s = 272, c = document.createElement('canvas');
+    c.width = c.height = s;
+    const x = c.getContext('2d');
+    x.font = `${Math.round(s * 0.8)}px ${EMOJI_FONT}`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(e, s / 2, s / 2 + s * 0.04);
+    url = c.toDataURL('image/png');
+    // 웹 글꼴이 아직 안 받아졌으면 저장하지 않고 다음에 다시 그린다
+    if (!document.fonts || document.fonts.check(`40px "Noto Color Emoji"`, e)) emojiImgCache.set(e, url);
+  } catch (err) {}
+  return url;
+}
+// 자주 나오는 이모지는 미리 글꼴을 받아 둔다
+if (document.fonts && document.fonts.load) {
+  const all = [...new Set(Object.keys(EMOJI_DICT).filter(k => !isCustom(k)).concat(['🍽️', '🏢', '🎓', '🛵']))].join('');
+  document.fonts.load(`40px "Noto Color Emoji"`, all).catch(() => {});
 }
 
 /* 캐릭터 맞춤 멘트: 메뉴 키워드별 전용 멘트가 우선, 없으면 이모지(요리 종류)별 멘트.
@@ -1074,6 +1499,21 @@ const LINE_BY_EMOJI = {
   '🏪': '{m} 털러 가자! 1+1 꼭 확인하고!',
   '🛵': '{m} 시켜! 배달 팁은 눈 감고!',
   '🫥': '굶는다고? 진짜? …물이라도 많이 마셔!',
+  '🫓': '{m}엔 막걸리 한 잔이 딱이야!',
+  '🥬': '{m}, 쌈 크게 싸서 한 입에!',
+  '🥖': '바삭한 {m}, 한 입 크게!',
+  'k:bibimbap': '고추장 넣고 {m} 쓱쓱 비벼 먹자!',
+  'k:gimbap': '{m} 한 줄이면 든든하지!',
+  'k:tteokbokki': '매콤달콤 {m}, 튀김 꼭 찍어 먹어!',
+  'k:jjajang': '{m}, 단무지랑 같이 후루룩!',
+  'k:donkatsu': '겉바속촉 {m}, 소스 듬뿍!',
+  'k:jeyuk': '매콤한 {m}에 밥 한 공기 순삭!',
+  'k:sundae': '{m}, 소금 콕 찍어서!',
+  'k:tangsuyuk': '바삭한 {m}, 식기 전에 먹자!',
+  'k:gopchang': '{m} 다 먹고 볶음밥까지 가자!',
+  'k:friedrice': '고슬고슬 {m}, 계란후라이 하나 올려!',
+  'k:omurice': '폭신한 {m}, 케첩으로 하트!',
+  'k:gyeranmari': '도톰한 {m}, 밥반찬으로 최고!',
 };
 const LINE_FALLBACK = ['{m:은} 오늘 너를 위해 준비된 메뉴야!', '고민 끝! 오늘은 {m}, 맛있게 먹어!'];
 const SPECIFIC_KEYS = Object.keys(LINE_SPECIFIC).map(k => [k.toLowerCase(), k]);
@@ -1109,9 +1549,10 @@ const COPY = {
   ladderNote: k => `${k}번에서 출발했어요.`,
   ladderCover: '출발하면 사다리가 공개돼요',
   officeNote: pos => `김 대리가 ${pos} 모니터를 골랐어요.`,
-  officeNeed: '메뉴를 2~3개 넣어 주세요. 김 대리는 4개 이상 고민을 어려워해요.',
-  officeFull: '김 대리는 4개 이상 고민을 어려워해요.',
-  officeOver: '김 대리는 4개 이상 고민을 어려워해요. 앞의 3개만 고민할게요.',
+  officeNeed: '메뉴를 2~5개 넣어 주세요. 김 대리는 6개 이상 고민을 어려워해요.',
+  needTwoEdit: '메뉴는 2개 이상 있어야 해요. 다른 메뉴를 넣은 뒤 지워 주세요.',
+  officeFull: '김 대리는 6개 이상 고민을 어려워해요.',
+  officeOver: '김 대리는 앞의 5개만 고민해요. (6개 이상은 어려워해요)',
 };
 
 /* ---------- character ---------- */
@@ -1156,47 +1597,100 @@ try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (Array.isArray(s
 const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(menus)); } catch (e) {} };
 
 let busy = false;
-function hint(text, warn) { const h = $('hint'); h.textContent = text; h.classList.toggle('warn', !!warn); }
+let hintTimer = 0;
+function hint(text, warn) {
+  const h = $('hint'); h.textContent = text || ''; h.classList.toggle('warn', !!warn);
+  clearTimeout(hintTimer);
+  if (text) hintTimer = setTimeout(() => { h.textContent = ''; h.classList.remove('warn'); }, warn ? 3500 : 2400);
+}
 
 // 김 대리는 메뉴 3개까지만 고민한다. 다른 방식은 12개까지.
-function maxMenus() { return activeMode === 'office' ? 3 : 12; }
+function maxMenus() { return 12; }   // 김 대리는 고른 메뉴 중 앞의 3개만 고민한다 (2단계에서 안내)
 // 지금 방식에 맞는 안내 문구 (김 대리 화면에서는 김 대리 전용 문구)
-function guideHint() {
-  const n = menus.length;
-  if (activeMode === 'office') return n < 2 ? COPY.officeNeed : n > 3 ? COPY.officeOver : `김 대리가 메뉴 ${n}개를 두고 고민해요.`;
-  if (n < 2) return COPY.needTwo;
-  // 안내 칸이 비지 않도록, 지금 방식과 메뉴 수를 알려 준다
-  return activeMode === 'ladder'
-    ? `메뉴 ${n}개로 사다리를 만들어요. 최대 12개까지 넣을 수 있어요.`
-    : `메뉴 ${n}개로 룰렛을 돌려요. 최대 12개까지 넣을 수 있어요.`;
-}
-function renderChips() {
-  const ul = $('chips');
+// 화면을 단순하게: 늘 떠 있는 안내는 없애고, 추가·오류처럼 일이 있을 때만 잠깐 보여 준다.
+// (메뉴가 부족하면 아래 "다음" 버튼 글씨가 알려 준다)
+function guideHint() { return ''; }
+// 후보 메뉴를 캡슐로 그린다: 캡슐 안에 음식 아이콘, 아래에 이름. 1단계(메뉴 고르기)와 2단계(고른 메뉴) 두 곳에 같은 모양.
+function fillChipList(ul, withAdd) {
   ul.innerHTML = '';
+  ul.classList.add('caps');
   menus.forEach((m, i) => {
     if (menus.length === 2 && i === 1) {
-      const sep = document.createElement('li'); sep.className = 'chip vs-sep'; sep.textContent = 'VS'; ul.appendChild(sep);
+      const sep = document.createElement('li'); sep.className = 'cap-vs'; sep.textContent = 'VS'; ul.appendChild(sep);
     }
     const li = document.createElement('li');
-    li.className = 'chip' + (activeMode === 'office' && i >= 3 ? ' over' : '') + (m === lastAdded ? ' pop' : '');
-    li.innerHTML = `<span class="em">${emojiFor(m)}</span><span class="nm">${esc(m)}</span><button type="button" aria-label="${esc(m)} 삭제"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
-    li.querySelector('button').addEventListener('click', () => { menus.splice(i, 1); changed(); });
+    const pl = pool(), pi = pl.indexOf(m), excluded = pi < 0;
+    li.className = 'cap' + (ul.id === 'pickedChips' && activeMode === 'office' && (excluded || pi >= 5) ? ' over' : '') + (excluded ? ' recent' : '')
+      + (m === lastAdded && ul.id === 'chips' ? ' incoming' : '');   // 방금 추가한 메뉴: 아이콘이 날아와 담길 때까지 빈 캡슐
+    li.dataset.name = m; li.style.setProperty('--i', i);
+    li.innerHTML = `<span class="cap-ball"><span class="cap-in">${icon(m)}</span><span class="cap-lid"></span><span class="cap-glint"></span></span>`
+      + recentBadge(m) + `<span class="cap-name">${capName(m)}</span>`
+      + `<button type="button" class="cap-x" aria-label="${esc(m)} 삭제"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
+    li.querySelector('.cap-x').addEventListener('click', () => {
+      if (busy) return;
+      if (ul.id === 'pickedChips' && menus.length <= 2) { goStep(1); hint(COPY.needTwoEdit, true); return; }
+      removeCapsule(li, () => { const k = menus.indexOf(m); if (k >= 0) menus.splice(k, 1); changed(); });
+    });
     ul.appendChild(li);
   });
+  fitCapNames(ul);
+  if (withAdd) {
+    const li = document.createElement('li'); li.className = 'cap cap-addwrap';
+    li.innerHTML = `<button type="button" class="cap-add" aria-label="메뉴 추가하기"><span class="cap-ball"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 L5 9 M1 5 L9 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="cap-name">추가</span></button>`;
+    li.querySelector('button').addEventListener('click', () => { if (!busy) { goStep(1); setTimeout(() => $('menuInput').focus(), 60); } });
+    ul.appendChild(li);
+  }
+}
+
+// 아이콘이 출발점(입력칸·추천 메뉴·놓은 자리)에서 캡슐까지 굴러가 담기는 연출
+function flyToCapsule(name, from) {
+  const cap = $('chips').querySelector(`.cap[data-name="${CSS.escape(name)}"]`);
+  if (!cap) return;
+  const land = () => { cap.classList.remove('incoming'); cap.classList.add('pop'); setTimeout(() => cap.classList.remove('pop'), 500); };
+  if (reduce || !from || !cap.animate) { land(); return; }
+  const ball = cap.querySelector('.cap-ball').getBoundingClientRect();
+  const size = 30;
+  const fly = document.createElement('div');
+  fly.className = 'fly'; fly.innerHTML = icon(name);
+  fly.style.width = fly.style.height = size + 'px';
+  document.body.appendChild(fly);
+  const x0 = from.x - size / 2, y0 = from.y - size / 2;
+  const x1 = ball.left + ball.width / 2 - size / 2, y1 = ball.top + ball.height / 2 - size / 2;
+  const dir = x1 >= x0 ? 1 : -1;
+  const lift = Math.min(70, Math.max(34, Math.abs(x1 - x0) * 0.35));
+  const anim = fly.animate([
+    { transform: `translate(${x0}px, ${y0}px) rotate(0deg) scale(1)`, opacity: 1 },
+    { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - lift}px) rotate(${dir * 360}deg) scale(1.15)`, opacity: 1, offset: .5 },
+    { transform: `translate(${x1}px, ${y1}px) rotate(${dir * 720}deg) scale(.8)`, opacity: 1 },
+  ], { duration: 620, easing: 'cubic-bezier(.35,.6,.3,1)', fill: 'forwards' });
+  anim.onfinish = () => { fly.remove(); land(); };
+}
+let pendingFrom = null;   // addMenu 가 호출된 자리 (연출 출발점)
+function renderChips() {
+  fillChipList($('chips'), false);
+  fillChipList($('pickedChips'), true);
   lastAdded = null;   // 방금 추가한 칩만 한 번 톡 튀게
+  const n = menus.length, pn = pool().length;
   const pill = $('modePill');
-  const n = menus.length;
-  pill.textContent = n === 0 ? '비어 있음' : n === 1 ? '1개' : n === 2 ? '양자택일' : `${n}개 중 1개`;
-  pill.classList.toggle('duel', n === 2);
-  $('spinBtn').disabled = menus.length < 2 || busy;
-  $('ladderBtn').disabled = menus.length < 2 || busy;
-  $('officeBtn').disabled = menus.length < 2 || busy;
-  $('addBtn').disabled = menus.length >= maxMenus() || busy;
-  $('clearMenus').disabled = busy || !menus.length;
+  pill.textContent = pn === 2 ? '양자택일' : `${pn}개 중 1개`;
+  pill.classList.toggle('duel', pn === 2);
+  const next = $('toPlay');
+  next.disabled = n < 2 || busy;
+  next.textContent = n < 2 ? '메뉴를 2개 이상 넣어 주세요' : `메뉴 ${pn}개로 뽑으러 가기`;
+  renderRecentRow();
+  const note = $('pickedNote');
+  note.hidden = !(activeMode === 'office' && pn > 5);
+  note.textContent = COPY.officeOver;
+  $('spinBtn').disabled = n < 2 || busy;
+  $('ladderBtn').disabled = n < 2 || busy;
+  $('officeBtn').disabled = n < 2 || busy;
+  $('addBtn').disabled = n >= maxMenus() || busy;
+  $('clearMenus').disabled = busy || !n;
+  $('backBtn').disabled = busy;
 }
 function changed() {
   // 후보 메뉴가 바뀌면 화면에 안 보이는 방식까지 모두 다시 준비한다
-  save(); renderChips(); resetReels(); resetVS(); newLadder(); resetOffice(); renderSuggestions();
+  save(); saveExt(); renderChips(); resetReels(); resetVS(); newLadder(); resetOffice(); renderSuggestions();
   hint(guideHint());
 }
 
@@ -1208,7 +1702,7 @@ $('clearMenus').addEventListener('click', () => {
 });
 // 후보 메뉴에 하나 추가 (입력창·추천 메뉴 공통). 성공하면 true
 let lastAdded = null;
-function addMenu(raw) {
+function addMenu(raw, from) {
   if (busy) return false;
   const v = String(raw || '').trim().replace(/\s+/g, ' ');
   const form = $('addForm');
@@ -1217,70 +1711,72 @@ function addMenu(raw) {
   if (menus.includes(v)) return nope(COPY.dup(v));
   if (menus.length >= maxMenus()) return nope(activeMode === 'office' ? COPY.officeFull : COPY.full);
   menus.push(v); lastAdded = v; changed();
+  flyToCapsule(v, from);
   hint(menus.length < 2 ? COPY.addedOneMore(v) : COPY.added(v));
   return true;
 }
 $('addForm').addEventListener('submit', e => {
   e.preventDefault();
-  if (addMenu($('menuInput').value)) $('menuInput').value = '';
+  const ir = $('menuInput').getBoundingClientRect();
+  if (addMenu($('menuInput').value, { x: ir.left + 28, y: ir.top + ir.height / 2 })) $('menuInput').value = '';
 });
 
-/* ---------- 추천 메뉴: 끌어다 놓기 / 누르기 ---------- */
-let sugOrder = shuffle(SUGGEST_POOL), sugOpen = false;
+/* ---------- 추천 메뉴: 한 줄에 추천 칩(최대 3개) + 같은 크기의 '바꿈' 버튼. 끌어다 놓기 / 누르기 ---------- */
+let sugOrder = shuffle(SUGGEST_POOL);
 const SUG_PER_ROW = 4, SUG_GAP = 8;
 function sugButton(m) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'sug'; b.dataset.name = m;
   b.setAttribute('aria-label', `${m} 후보에 추가`);
-  b.innerHTML = `<span class="em">${emojiFor(m)}</span><span class="nm">${esc(m)}</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M5 1 L5 9 M1 5 L9 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
+  b.innerHTML = `<span class="em">${icon(m)}</span><span class="nm">${esc(m)}</span><span class="plus" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M5 1 L5 9 M1 5 L9 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>`;
   return b;
 }
-// 이름이 잘리지 않도록 칩의 실제 너비를 재서, 한 줄에 들어가는 만큼만(최대 4개) 담는다.
-// 긴 이름이 섞이면 그 줄은 3개 이하가 된다. 접힘 = 1줄, 펼침 = 2줄.
+function swapButton() {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sug swap'; b.id = 'sugSwap';
+  b.setAttribute('aria-label', '추천 메뉴 바꾸기');
+  b.innerHTML = `<span class="em"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="nm">추천 메뉴 바꿈</span>`;
+  return b;
+}
+// 이름이 잘리지 않도록 칩의 실제 너비를 재서, '바꿈' 버튼을 뺀 폭에 들어가는 만큼만(최대 3개) 담는다
 function renderSuggestions() {
-  const list = $('sugList'), more = $('sugMore');
+  const list = $('sugList');
   const all = sugOrder.filter(m => !menus.includes(m));
   list.innerHTML = '';
-  if (!all.length) {
-    list.innerHTML = '<div class="sug-empty">추천할 메뉴를 다 넣으셨네요!</div>';
-    more.hidden = true;
-    return;
-  }
+  if (!all.length) { list.innerHTML = '<div class="sug-empty">추천할 메뉴를 다 넣으셨네요!</div>'; return; }
   const avail = list.clientWidth || 300;
   const probe = document.createElement('div');
   probe.className = 'sug-row sug-probe';
   list.appendChild(probe);
   const widths = all.map(m => { const b = sugButton(m); probe.appendChild(b); return Math.ceil(b.getBoundingClientRect().width); });
+  const swap = swapButton(); probe.appendChild(swap); const sw = Math.ceil(swap.getBoundingClientRect().width);
   probe.remove();
-  const rows = [];
-  let i = 0;
-  while (i < all.length && rows.length < 2) {
-    const row = [];
-    let w = 0;
-    while (i < all.length && row.length < SUG_PER_ROW) {
-      const need = w + (row.length ? SUG_GAP : 0) + widths[i];
-      if (row.length && need > avail) break;
-      row.push(all[i]); w = need; i++;
+  // 두 줄: 1줄은 추천 칩만(최대 4개), 2줄은 추천 칩(최대 3개) + 맨 오른쪽 '바꿈'. 안 들어가는 긴 이름은 건너뛰고 짧은 이름으로 채운다
+  const items = all.map((m, k) => ({ m, w: widths[k] }));
+  const take = (limit, max) => {
+    const row = []; let w = 0;
+    for (let k = 0; k < items.length && row.length < max;) {
+      const need = w + (row.length ? SUG_GAP : 0) + items[k].w;
+      if (need <= limit) { row.push(items.splice(k, 1)[0].m); w = need; } else k++;
     }
-    rows.push(row);
-  }
-  const show = sugOpen ? rows : rows.slice(0, 1);
-  show.forEach(row => {
+    return row;
+  };
+  const row1 = take(avail, SUG_PER_ROW);
+  const row2 = take(avail - sw - SUG_GAP, SUG_PER_ROW - 1);
+  [row1, row2].forEach((row, idx) => {
+    if (!row.length && idx === 0) return;
     const r = document.createElement('div');
     r.className = 'sug-row'; r.setAttribute('role', 'listitem');
     row.forEach(m => r.appendChild(sugButton(m)));
+    if (idx === 1) r.appendChild(swapButton());
     list.appendChild(r);
   });
-  more.hidden = rows.length < 2;
-  more.setAttribute('aria-expanded', String(sugOpen));
-  more.setAttribute('aria-label', sugOpen ? '추천 메뉴 접기' : '추천 메뉴 더 보기');
 }
 if (window.ResizeObserver) {
   let lastW = 0;
   new ResizeObserver(() => { const w = $('sugList').clientWidth; if (w && w !== lastW) { lastW = w; if (!drag) renderSuggestions(); } }).observe($('sugList'));
 }
-$('sugShuffle').addEventListener('click', () => { sugOrder = shuffle(SUGGEST_POOL); renderSuggestions(); });
-$('sugMore').addEventListener('click', () => { sugOpen = !sugOpen; renderSuggestions(); });
+
 
 let drag = null, skipClick = false;
 const candCard = $('candZone');   // 끌어다 놓을 곳: 입력창과 후보 칩 영역
@@ -1294,7 +1790,7 @@ function endDrag() {
 }
 $('sugList').addEventListener('pointerdown', e => {
   const el = e.target.closest('.sug');
-  if (!el || busy || e.button > 0) return;
+  if (!el || el.classList.contains('swap') || busy || e.button > 0) return;
   drag = { el, name: el.dataset.name, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, over: false };
   try { el.setPointerCapture(e.pointerId); } catch (err) {}
 });
@@ -1314,6 +1810,7 @@ $('sugList').addEventListener('pointermove', e => {
     document.body.classList.add('dragging');
   }
   drag.ghost.style.transform = `translate(${e.clientX - drag.offX}px, ${e.clientY - drag.offY}px) rotate(-3deg) scale(1.06)`;
+  drag.last = { x: e.clientX, y: e.clientY };
   const c = candCard.getBoundingClientRect();
   drag.over = e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom;
   candCard.classList.toggle('drop-on', drag.over);
@@ -1323,7 +1820,7 @@ $('sugList').addEventListener('pointerup', () => {
   if (drag.moved) {
     // 끌기 직후 따라오는 클릭 한 번만 무시하고, 다음 누르기는 정상으로 받는다
     skipClick = true; setTimeout(() => { skipClick = false; }, 0);
-    if (drag.over) addMenu(drag.name);
+    if (drag.over) addMenu(drag.name, drag.last);
   }
   endDrag();
 });
@@ -1331,8 +1828,10 @@ $('sugList').addEventListener('pointercancel', endDrag);
 $('sugList').addEventListener('click', e => {
   const el = e.target.closest('.sug');
   if (!el) return;
+  if (el.classList.contains('swap')) { if (!busy) { sugOrder = shuffle(SUGGEST_POOL); renderSuggestions(); } return; }
   if (skipClick) { skipClick = false; return; }
-  addMenu(el.dataset.name);   // 누르기(또는 키보드 Enter)로 바로 추가
+  const sr = el.getBoundingClientRect();
+  addMenu(el.dataset.name, { x: sr.left + 18, y: sr.top + sr.height / 2 });   // 누르기(또는 키보드 Enter)로 바로 추가
 });
 
 /* ---------- 배너: 처음에만 보이고 접힘 · 맨 위에서 당기면 새로고침처럼 다시 보임 ---------- */
@@ -1396,7 +1895,12 @@ function renderStrip(r, items) {
   r.items = items; r.n = items.length;
   const reps = Math.max(4, Math.ceil(24 / r.n) + 2);
   let h = '';
-  for (let k = 0; k < reps; k++) for (const m of items) h += `<div class="item"><span class="ie">${emojiFor(m)}</span><span class="in">${esc(m)}</span></div>`;
+    const rw = r.win.clientWidth || 100, row = $('reels').classList.contains('rowmode');
+  const maxW = rw - 12 - (row ? 31 : 0), base = row ? 13 : 14;
+  // 9px 까지 줄여도 안 들어가는 긴 이름은 작은 글씨 두 줄로 쓴다 (… 으로 자르지 않게)
+  const fs = Object.fromEntries(items.map(m => [m, fitFontPx(m, maxW, base, 9)]));
+  const label = m => fs[m] > 9 ? `<span class="in" style="font-size:${fs[m]}px">${esc(m)}</span>` : `<span class="in wrap">${esc(m)}</span>`;
+  for (let k = 0; k < reps; k++) for (const m of items) h += `<div class="item"><span class="ie">${icon(m)}</span>${label(m)}</div>`;
   r.strip.innerHTML = h;
   draw(r);
 }
@@ -1407,7 +1911,7 @@ function draw(r) {
 const centerName = r => r.items[((Math.round(r.p) % r.n) + r.n) % r.n];
 
 function resetReels() {
-  const list = menus.length ? menus : ['?'];
+  const src = pool(); const list = src.length ? src : ['?'];
   reels.forEach((r, i) => { r.speed = 0; r.anim = null; r.p = i % list.length; renderStrip(r, list); });
   $('reels').classList.remove('win', 'reach');
 }
@@ -1465,13 +1969,14 @@ function spinTo(r, name, d) {
 let vsNames = [null, null];
 function setFin(el, name, label) {
   el.className = 'fin';
-  el.innerHTML = `<span class="fe">${emojiFor(name)}</span><span class="fn">${esc(name)}</span><span class="fl">${label}</span>`;
+  el.innerHTML = `<span class="fe">${icon(name)}</span><span class="fn">${esc(name)}</span><span class="fl">${label}</span>`;
+  const fn = el.querySelector('.fn'); fn.style.fontSize = fitFontPx(name, el.clientWidth - 56, 14, 9) + 'px';
 }
 function resetVS() {
   vsNames = [null, null];
   $('vs').classList.remove('live');
-  $('finA').className = 'fin empty'; $('finA').innerHTML = '<span class="fe">?</span><span class="fn">결승 진출 1</span><span class="fl">왼쪽 칸</span>';
-  $('finB').className = 'fin empty'; $('finB').innerHTML = '<span class="fe">?</span><span class="fn">결승 진출 2</span><span class="fl">오른쪽 칸</span>';
+  $('finA').className = 'fin empty'; $('finA').innerHTML = '<span class="fe">' + mystSVG() + '</span><span class="fn">결승 진출 1</span><span class="fl">왼쪽 칸</span>';
+  $('finB').className = 'fin empty'; $('finB').innerHTML = '<span class="fe">' + mystSVG() + '</span><span class="fn">결승 진출 2</span><span class="fl">오른쪽 칸</span>';
 }
 function setStatus(text, tone) { const s = $('status'); s.textContent = text; s.dataset.tone = tone; $('machine').dataset.mode = tone; }
 
@@ -1483,8 +1988,9 @@ async function spin() {
   setStatus('회전 중', 'spin');
 
   // 전체 연출 약 5초: 회전 0.5 → 왼쪽 0.6 → 오른쪽 0.6 → 리치 0.5 → 가운데 1.6 → 맞춤 0.5 → 결과
-  reels.forEach((r, i) => { renderStrip(r, shuffle(menus)); r.speed = 22 + i * 2; });
-  const [A, B] = shuffle(menus).slice(0, 2);
+  $('machine').classList.remove('kick'); void $('machine').offsetWidth; $('machine').classList.add('kick');   // 레버 당기듯 한 번 '킥'
+  reels.forEach((r, i) => { renderStrip(r, shuffle(pool())); r.speed = 22 + i * 2; });
+  const [A, B] = shuffle(pool()).slice(0, 2);
   const ban = bannedMenu();
   const W = A === ban ? B : B === ban ? A : (Math.random() < 0.5 ? A : B);
   const L = W === A ? B : A;
@@ -1524,6 +2030,7 @@ async function spin() {
 
   await spinTo(W === A ? reels[2] : reels[0], W, 500);
   $('reels').classList.add('win');
+  stageFlash('paneSlot');
   confetti();
   await sleep(350);
 
@@ -1536,7 +2043,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('sheet').hidden) { closeSheet(); return; }
   if (e.code !== 'Space' || !$('sheet').hidden) return;
   const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'INPUT' || tag === 'BUTTON') return;
+  if (tag === 'INPUT' || tag === 'BUTTON' || $('step2').hidden) return;   // 스페이스바 뽑기는 뽑기 화면에서만
   e.preventDefault();
   modePlay();
 });
@@ -1546,33 +2053,15 @@ const hist = [];
 // 최근 2번 연속 같은 메뉴가 나왔다면, 이번엔 그 메뉴가 나오지 않게 한다 (2연속까지는 허용, 룰렛·사다리 공통)
 const bannedMenu = () => (hist.length >= 2 && hist[0] === hist[1] && menus.includes(hist[0])) ? hist[0] : null;
 function addHistory(w) {
-  hist.unshift(w); if (hist.length > 8) hist.pop();
-  $('hist').innerHTML = hist.map(h => `<li><span class="em">${emojiFor(h)}</span> ${esc(h)}</li>`).join('');
+  hist.unshift(w); if (hist.length > 8) hist.pop();   // 화면에는 안 보이고, 같은 메뉴 3연속 방지에만 쓴다
 }
 
 /* ---------- sheet ---------- */
-// 결과 이모지는 캔버스에 한 번 그려 이미지로 쓴다 (큰 글자 애니메이션이 버벅이던 문제)
-const emojiImgCache = new Map();
-function emojiImage(e) {
-  if (emojiImgCache.has(e)) return emojiImgCache.get(e);
-  let url = '';
-  try {
-    const s = 272, c = document.createElement('canvas');
-    c.width = c.height = s;
-    const x = c.getContext('2d');
-    x.font = `${Math.round(s * 0.78)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(e, s / 2, s / 2 + s * 0.05);
-    url = c.toDataURL('image/png');
-  } catch (err) {}
-  emojiImgCache.set(e, url);
-  return url;
-}
 let ticketNo = 0;
 function openSheet(W, L, flipped, note) {
   $('btnAgain').textContent = MODE_AGAIN[activeMode];
   ticketNo++;
-  $('tEmoji').textContent = emojiFor(W);
+  $('tEmoji').innerHTML = icon(W);
   $('popEmoji').src = emojiImage(emojiFor(W));
   document.body.classList.add('sheet-open');
   const d = new Date(), p2 = n => String(n).padStart(2, '0');
@@ -1582,6 +2071,7 @@ function openSheet(W, L, flipped, note) {
   $('tLine').textContent = flipped ? COPY.flipped : '';
   $('tLine').hidden = !flipped;
   $('tLine2').textContent = L ? COPY.loser(L) : (note || '');
+  lastWinner = W; shareNote('');
   const s = $('sheet');
   s.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('open')));
@@ -1594,13 +2084,14 @@ function closeSheet(then) {
     s.hidden = true;
     document.body.classList.remove('sheet-open');
     if (then) { then(); return; }
+    if (activeMode === 'slot') { resetReels(); resetVS(); }
     if (activeMode === 'ladder') newLadder();
     if (activeMode === 'office') resetOffice();
-    setStatus('결정 완료', 'idle');
+    setStatus(MODE_IDLE[activeIdx], 'idle');
     $(MODE_BTN[activeMode]).focus({ preventScroll: true });
   }, reduce ? 0 : 280);
 }
-$('btnOk').addEventListener('click', () => closeSheet());
+$('btnOk').addEventListener('click', () => { recordDecision(); closeSheet(); });
 $('btnAgain').addEventListener('click', () => closeSheet(modePlay));
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 
@@ -1670,6 +2161,7 @@ function goTo(idx) {
 }
 // 카드 높이를 지금 보이는 방식에 맞춘다 (가장 긴 화면에 맞춰 늘어나 있지 않게)
 function fitPager() {
+  fitSlot();
   const pane = pager.children[activeIdx];
   if (pane) pager.style.height = pane.offsetHeight + 'px';
 }
@@ -1700,8 +2192,9 @@ const ladder = { n: 0, rows: 9, rungs: [], bottom: [], done: false, start: null,
 let LH = 260;   // 사다리 높이. CSS의 --lh(260px/190px)에 맞춰 다시 읽는다
 
 function newLadder() {
-  const n = menus.length;
+  const list = pool(); const n = list.length;
   ladder.n = n; ladder.done = false; ladder.start = null; ladder.revealed = false;
+  $('ladder').classList.remove('zoomout');
   if (n >= 2) {
     ladder.rows = Math.max(8, Math.min(12, n + 5));
     for (let tries = 0; tries < 60; tries++) {
@@ -1716,7 +2209,7 @@ function newLadder() {
       ladder.rungs = rungs;
       if (ok) break;
     }
-    ladder.bottom = shuffle(menus);
+    ladder.bottom = shuffle(list);
   }
   renderLadder();
 }
@@ -1739,7 +2232,10 @@ function renderLadder() {
   const n = ladder.n;
   if (n < 2) { box.innerHTML = `<div class="lad-empty">${COPY.needTwo}</div>`; return; }
   const w = box.clientWidth || 300;
-  LH = parseFloat(getComputedStyle(box).getPropertyValue('--lh')) || 260;
+  // 사다리 높이는 무대(.stage) 높이에 맞춘다: 위 번호 칸 + 사다리 + 아래 칸
+  const stage = box.closest('.stage');
+  LH = stage && stage.clientHeight ? Math.max(110, stage.clientHeight - 86) : 260;   // 위 34 + 아래 52 여백
+  box.style.setProperty('--lh', LH + 'px');
   const padX = Math.max(18, Math.min(44, w / (n * 2)));
   const sp = (w - 2 * padX) / (n - 1);
   const X = i => padX + i * sp;
@@ -1755,11 +2251,11 @@ function renderLadder() {
   let top = '', bot = '';
   for (let i = 0; i < n; i++) {
     top += `<button type="button" class="lad-start${ladder.start === i ? ' on' : ''}" id="ls${i}" data-i="${i}" style="left:${X(i)}px;width:${bs}px;height:${bs}px" aria-label="${i + 1}번에서 출발"${busy ? ' disabled' : ''}>${i + 1}</button>`;
-    bot += `<div class="lad-tile" id="lt${i}" style="left:${X(i)}px;width:${ts}px">?</div>`;
+    bot += `<div class="lad-tile" id="lt${i}" style="left:${X(i)}px;width:${ts}px">${mystSVG()}</div>`;
   }
   box.innerHTML = `<div class="lad-top">${top}</div>
-    <svg viewBox="0 0 ${w} ${LH}" aria-hidden="true">${lines}<path class="lad-path" id="ladPath" d=""/><circle class="lad-dot" id="ladDot" r="7" cx="-50" cy="-50"/></svg>
-    ${ladder.revealed ? '' : `<div class="lad-cover" id="ladCover"><span class="lc-q">?</span><span>${COPY.ladderCover}</span></div>`}
+    <svg viewBox="0 0 ${w} ${LH}" aria-hidden="true">${lines}<path class="lad-trail" id="ladTrail" d=""/><path class="lad-path" id="ladPath" d=""/><circle class="lad-dot" id="ladDot" r="7" cx="-50" cy="-50"/></svg>
+    ${ladder.revealed ? '' : `<div class="lad-cover" id="ladCover"><span>${COPY.ladderCover}</span></div>`}
     <div class="lad-bot">${bot}</div>`;
   box.querySelectorAll('.lad-start').forEach(b => b.addEventListener('click', () => ladderPlay(Number(b.dataset.i))));
   if (ladder.done && ladder.start !== null) {
@@ -1771,7 +2267,7 @@ function renderLadder() {
 function revealTile(i, animate) {
   const t = $('lt' + i); if (!t) return;
   const name = ladder.bottom[i];
-  t.textContent = emojiFor(name); t.title = name;
+  t.innerHTML = icon(name); t.title = name;
   t.classList.add('hit');
   if (!animate) t.style.animation = 'none';
 }
@@ -1779,8 +2275,18 @@ function revealTile(i, animate) {
 async function ladderPlay(start) {
   if (busy || menus.length < 2) return;
   if (ladder.done) { newLadder(); await sleep(200); }
+  const scanned = start === null;
   if (start === null) start = rand(ladder.n);
   setBusy(true);
+  if (scanned && !reduce) {
+    const btns = [...document.querySelectorAll('.lad-start')];
+    const steps = btns.length * 2 + start;
+    for (let k = 0; k <= steps; k++) {
+      btns.forEach((b, i) => b.classList.toggle('scan', i === k % btns.length));
+      await sleep(55 + Math.max(0, k - btns.length) * 14);
+    }
+    btns.forEach(b => b.classList.remove('scan'));
+  }
   ladder.start = start;
   if (!ladder.revealed) {
     ladder.revealed = true;
@@ -1797,9 +2303,10 @@ async function ladderPlay(start) {
     [ladder.bottom[end], ladder.bottom[j]] = [ladder.bottom[j], ladder.bottom[end]];
   }
   const path = $('ladPath'), dot = $('ladDot');
-  path.setAttribute('d', ladderD(pts));
+  path.setAttribute('d', ladderD(pts)); $('ladTrail').setAttribute('d', ladderD(pts));
   const len = path.getTotalLength();
   path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+  const trail = $('ladTrail'); trail.style.strokeDasharray = len; trail.style.strokeDashoffset = len;
   // 출발부터 결과까지 약 4~5초: 가림막 0.3 → 내려가기 2.4~3.4 → 공개 0.5
   const dur = reduce ? 200 : Math.max(3200, Math.min(3800, len * 3));
   await new Promise(done => {
@@ -1807,19 +2314,19 @@ async function ladderPlay(start) {
     (function frame(t) {
       const k = Math.min(1, (t - t0) / dur);
       const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      path.style.strokeDashoffset = len * (1 - e);
+      path.style.strokeDashoffset = len * (1 - e); trail.style.strokeDashoffset = len * (1 - e);
       const p = path.getPointAtLength(len * e);
       dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
       if (k < 1) requestAnimationFrame(frame); else done();
     })(t0);
   });
-  dot.setAttribute('cx', -50);
+  dot.style.transition = 'opacity .25s'; dot.style.opacity = '0';
+  setTimeout(() => { dot.setAttribute('cx', -50); dot.style.opacity = ''; dot.style.transition = ''; }, 300);
   const W = ladder.bottom[end];
-  revealTile(end, true);
   ladder.done = true;
   setStatus('도착!', 'win');
+  await tileZoomOut(end);   // 뒤집히며 커졌다가 흐려지며 사라진 뒤 결과 창
   confetti();
-  await sleep(500);
   setBusy(false);
   addHistory(W);
   openSheet(W, null, false, COPY.ladderNote(start + 1));
@@ -1832,8 +2339,11 @@ else addEventListener('resize', () => { if (!busy) renderLadder(); });
 // 후보가 3개 이상이면 모니터 3대, 2개면 2대. 장면은 모니터 수에 맞춰 그린다.
 const office = { mons: [], n: 0 };
 const OF_LAYOUT = {
-  2: { w: 132, h: 78, cs: [70, 250], zoom: 2.0, pos: ['왼쪽', '오른쪽'], dirs: [-1, 1], cut: 7, emo: 38, name: 14, queue: [3, 3] },
-  3: { w: 98, h: 72, cs: [56, 160, 264], zoom: 2.6, pos: ['왼쪽', '가운데', '오른쪽'], dirs: [-1, 0, 1], cut: 6, emo: 30, name: 12.5, queue: [3, 2, 3] },
+  // me: 김 대리 크기, qs: 줄 선 사람 크기 (모니터가 많아질수록 비율대로 작아진다)
+  2: { w: 132, h: 78, cs: [70, 250], zoom: 2.0, pos: ['왼쪽', '오른쪽'], dirs: [-1, 1], emo: 38, name: 14, queue: [3, 3], me: 1, qs: 1 },
+  3: { w: 98, h: 72, cs: [56, 160, 264], zoom: 2.6, pos: ['왼쪽', '가운데', '오른쪽'], dirs: [-1, 0, 1], emo: 30, name: 12.5, queue: [3, 2, 3], me: 1, qs: 1 },
+  4: { w: 68, h: 62, cs: [43, 121, 199, 277], zoom: 3.1, pos: ['맨 왼쪽', '왼쪽', '오른쪽', '맨 오른쪽'], dirs: [-1, -.4, .4, 1], emo: 24, name: 11, queue: [3, 2, 2, 3], me: .86, qs: .84 },
+  5: { w: 56, h: 56, cs: [34, 97, 160, 223, 286], zoom: 3.6, pos: ['맨 왼쪽', '왼쪽', '가운데', '오른쪽', '맨 오른쪽'], dirs: [-1, -.5, 0, .5, 1], emo: 20, name: 9.5, queue: [3, 2, 2, 2, 3], me: .76, qs: .72 },
 };
 const OF_TOP = 8, OF_VB_H = 222, OF_HEAD_Y = 190, OF_ORIGIN_Y = 218, OF_ME_SCALE = .45;
 const OF_Q_SCALES = [.95, 1.1, 1.25];
@@ -1843,7 +2353,8 @@ function ofFigure(x, y, s, q2) {
 // 줄 선 사람의 y 위치 (모니터 아래부터 차례로). 김 대리는 마지막 사람 뒤에 선다.
 function ofQueueYs(L, i) {
   const bot = OF_TOP + L.h;
-  return [bot + 18, bot + 38, bot + 60].slice(0, L.queue[i]);
+  const q = L.qs || 1;
+  return [bot + 18 * q, bot + 38 * q, bot + 60 * q].slice(0, L.queue[i]);
 }
 function renderOffice(n) {
   office.n = n;
@@ -1856,7 +2367,7 @@ function renderOffice(n) {
       <rect class="of-frame" x="${x}" y="${OF_TOP}" width="${w}" height="${h}" rx="10"/>
       <rect class="of-screen" x="${x + 6}" y="${OF_TOP + 6}" width="${w - 12}" height="${h - 12}" rx="6"/>
       <rect class="of-ring" x="${x + 1.5}" y="${OF_TOP + 1.5}" width="${w - 3}" height="${h - 3}" rx="9"/>
-      <text class="of-emo" id="ofEmo${i}" x="${c}" y="${OF_TOP + h * 0.42}" style="font-size:${L.emo}px" text-anchor="middle" dominant-baseline="middle">?</text>
+      <g class="of-emo" id="ofEmo${i}" data-cx="${c}" data-cy="${OF_TOP + h * 0.42}" data-s="${Math.round(L.emo * 1.15)}"></g>
       <text class="of-name" id="ofName${i}" x="${c}" y="${bot - 12}" style="font-size:${L.name}px" text-anchor="middle">메뉴 대기</text>
     </g>`;
     gazes += `<g class="of-gaze of-fade" id="ofGaze${i}">
@@ -1866,12 +2377,15 @@ function renderOffice(n) {
       <line x1="164" y1="165" x2="${c + w / 4}" y2="${bot + 3}"/>
       <circle class="of-glint" cx="${c}" cy="${bot - 1}" r="4.5"/>
     </g>`;
-    ofQueueYs(L, i).forEach((y, k) => { queues += ofFigure(c, y, OF_Q_SCALES[k], (i + k) % 2); });
+    queues += `<g class="of-lane of-lane${i}">`;
+    ofQueueYs(L, i).forEach((y, k) => { queues += ofFigure(c, y, OF_Q_SCALES[k] * (L.qs || 1), (i + k) % 2); });
+    queues += '</g>';
   });
   $('office').innerHTML = `<svg viewBox="0 0 320 ${OF_VB_H}" role="img" aria-label="모니터를 번갈아 보며 메뉴를 고르는 김 대리의 뒷모습">
     ${mons}${gazes}
     <g class="of-fade">${queues}</g>
-    <g class="of-me of-fade" id="ofMe"><g class="of-bob">
+    <g class="of-say" id="ofSay"><path id="ofSayTail" d=""/><rect id="ofSayRect" rx="8" ry="8" width="0" height="0"/><text id="ofSayText" dominant-baseline="middle" text-anchor="middle"></text></g>
+    <g class="of-me of-fade" id="ofMe"><g class="of-bob"><g class="of-size" style="transform-box: view-box; transform-origin: 160px 232px; transform: scale(${L.me || 1})">
       <path d="M112 236 Q114 218 160 212 Q206 218 208 236 Z" fill="#FFFFFF" stroke="#D1D1D6" stroke-width="1.5"/>
       <path d="M160 236 L160 224" stroke="#E5E5EA" stroke-width="1.5"/>
       <path d="M145 215 Q160 224 175 215" fill="none" stroke="#FF9F0A" stroke-width="3" stroke-linecap="round"/>
@@ -1882,7 +2396,7 @@ function renderOffice(n) {
         <path d="M134 192 A26 26 0 1 1 186 192 Q173 204 160 204 Q147 204 134 192 Z" fill="#2B2B2E"/>
         <path d="M149 172 Q160 166 171 172" fill="none" stroke="#545458" stroke-width="2" stroke-linecap="round"/>
       </g>
-    </g></g>
+    </g></g></g>
     <g class="of-bubble of-fade">
       <circle cx="158" cy="161" r="3"/>
       <rect id="ofBubbleRect" x="110" y="128" width="100" height="28" rx="14"/>
@@ -1893,15 +2407,23 @@ function renderOffice(n) {
 // 걸어가서 설 자리: 고른 모니터 줄의 마지막 사람 뒤 (머리 위치를 맞춘다)
 function ofWalkTransform(L, target) {
   const c = L.cs[target], ys = ofQueueYs(L, target);
-  const tailHead = ys[ys.length - 1] + 22;
-  const dy = tailHead - (OF_HEAD_Y - OF_ORIGIN_Y) * OF_ME_SCALE - OF_ORIGIN_Y;
-  return `translate(${c - 160}px, ${dy.toFixed(1)}px) scale(${OF_ME_SCALE})`;
+  const me = L.me || 1, qs = L.qs || 1;
+  const tailHead = ys[ys.length - 1] + 22 * qs;
+  const s = OF_ME_SCALE * qs / me;                       // 줄 선 사람과 같은 크기로
+  const headY0 = 232 - (232 - OF_HEAD_Y) * me;             // 축소된 김 대리의 머리 위치
+  const dy = tailHead - OF_ORIGIN_Y - (headY0 - OF_ORIGIN_Y) * s;
+  return `translate(${c - 160}px, ${dy.toFixed(1)}px) scale(${s.toFixed(3)})`;
 }
 function setMon(i, name) {
   office.mons[i] = name;
   const cut = OF_LAYOUT[office.n].cut;
-  $('ofEmo' + i).textContent = name ? emojiFor(name) : '?';
-  $('ofName' + i).textContent = name ? (name.length > cut ? name.slice(0, cut) + '…' : name) : '메뉴 대기';
+  const g = $('ofEmo' + i), s = +g.dataset.s, cx = +g.dataset.cx, cy = +g.dataset.cy;
+  g.innerHTML = name
+    ? iconInSVG(emojiFor(name), cx, cy, s)
+    : `<svg class="myst" x="${cx - s / 2}" y="${cy - s / 2}" width="${s}" height="${s}" viewBox="0 0 32 32">${MYST_INNER}</svg>`;
+  const nm = $('ofName' + i), L = OF_LAYOUT[office.n];
+  nm.textContent = name || '메뉴 대기';
+  nm.style.fontSize = fitFontPx(nm.textContent, L.w - 16, L.name, 7.5) + 'px';
 }
 function lookAt(idx) { // idx = 바라볼 모니터 번호, null = 정면
   const dir = idx === null ? null : OF_LAYOUT[office.n].dirs[idx];
@@ -1919,7 +2441,9 @@ const TRAITS_BY_EMOJI = {
   '🍕': ['heavy'], '🍔': ['heavy'], '🍟': ['heavy'], '🍱': ['heavy', 'rice'], '🍛': ['rice', 'heavy'],
   '🍚': ['rice'], '🍙': ['rice', 'light'], '🍳': ['rice'], '🔥': ['spicy', 'heavy'], '🌶️': ['spicy'],
   '🥗': ['light'], '🥣': ['light', 'soup'], '🍣': ['light'], '🥪': ['light'], '🍞': ['light'], '🥐': ['light'], '🥯': ['light'],
-  '🍰': ['sweet'], '🍩': ['sweet'], '🍦': ['sweet'], '🍧': ['sweet'], '🍡': ['sweet'], '🧇': ['sweet'],
+  '🍰': ['sweet'], '🫓': ['heavy'], '🥬': ['light', 'rice'], '🥖': ['light'],
+  'k:bibimbap': ['rice'], 'k:gimbap': ['rice', 'light'], 'k:tteokbokki': ['spicy'], 'k:jjajang': ['noodle'], 'k:donkatsu': ['meat', 'heavy'], 'k:jeyuk': ['meat', 'rice'],
+  'k:sundae': ['meat'], 'k:tangsuyuk': ['meat', 'heavy'], 'k:gopchang': ['meat', 'heavy'], 'k:friedrice': ['rice'], 'k:omurice': ['rice'], 'k:gyeranmari': ['light'], '🍩': ['sweet'], '🍦': ['sweet'], '🍧': ['sweet'], '🍡': ['sweet'], '🧇': ['sweet'],
 };
 const SPICY_WORDS = /매운|매콤|마라|불닭|김치|짬뽕|떡볶이|제육|닭발|쭈꾸미|주꾸미|낙지|엽떡|육개장|부대/;
 function traitsOf(name) {
@@ -1955,7 +2479,7 @@ const FINAL = {
   meat: '고기는 진리, {m}!', heavy: '그래, 든든하게 {m}!', light: '가볍게 {m:로} 결정!',
   rice: '밥심! {m} 간다', sweet: '오늘은 달달하게 {m}!', any: '그래, 오늘은 {m}!',
 };
-const FINAL_ORDER = ['spicy', 'soup', 'noodle', 'meat', 'heavy', 'light', 'rice', 'sweet'];
+const FINAL_ORDER = ['spicy', 'soup', 'noodle 분짜 팟타이', 'meat', 'heavy', 'light', 'rice', 'sweet'];
 function say(t, name) {
   const s = name.length > 6 ? name.slice(0, 6) + '…' : name;
   const j = jong(name);
@@ -1994,6 +2518,7 @@ function think(text) {
 }
 
 function resetOfficePose() {
+  const sayG = $('ofSay'); if (sayG) sayG.classList.remove('on');
   $('office').classList.remove('playing', 'done', 'walking', 'zoom', 'hide-bubble');
   for (let i = 0; i < office.n; i++) { $('ofMon' + i).classList.remove('win'); $('ofMon' + i).style.transform = ''; }
   $('ofMe').style.transform = '';
@@ -2002,10 +2527,10 @@ function resetOfficePose() {
 }
 // 새 판을 준비할 때만 모니터에 띄울 메뉴를 정한다 (최대 3대). 고르는 동안에는 메뉴가 바뀌지 않는다.
 function resetOffice() {
-  const n = menus.length >= 3 ? 3 : 2;
+  const list = pool(); const n = Math.max(2, Math.min(5, list.length));
   if (office.n !== n || !$('ofHead')) renderOffice(n);
   resetOfficePose();
-  const pick3 = menus.length >= 2 ? shuffle(menus.slice(0, 3)).slice(0, n) : [menus[0] || ''];
+  const pick3 = list.length >= 2 ? shuffle(list.slice(0, 5)).slice(0, n) : [list[0] || ''];
   office.mons = [];
   for (let i = 0; i < n; i++) setMon(i, pick3[i] || '');
 }
@@ -2016,6 +2541,7 @@ async function officePlay() {
   setStatus('고민 중', 'spin');
   const o = $('office'), n = office.n, L = OF_LAYOUT[n];
   o.classList.add('playing');
+  o.classList.remove('boot'); void o.offsetWidth; o.classList.add('boot');   // 모니터가 차례로 켜진다
   // 화면에 떠 있는 메뉴 중에서만 고른다 (3연속 방지 메뉴는 피함)
   const mons = office.mons.slice(), ban = bannedMenu();
   const okIdx = mons.map((m, i) => i).filter(i => mons[i] && mons[i] !== ban);
@@ -2043,6 +2569,8 @@ async function officePlay() {
   $('ofMon' + target).classList.add('win');
   think(finalLine(W));
   setStatus('결정!', 'win');
+  const lane = document.querySelector('#office .of-lane' + target); if (lane) lane.classList.add('cheer');   // 고른 줄 사람들이 깡충
+  stageFlash('paneOffice');
   await sleep(650);
 
   // 고른 모니터 줄 맨 뒤로 걸어가서 선다
@@ -2069,10 +2597,10 @@ $('officeBtn').addEventListener('click', officePlay);
 
 /* ---------- title emoji reel: "랜덤 [🍜] 뽑기" ---------- */
 (function titleReel() {
-  const list = ['🍜', '🍕', '🍣', '🍔', '🍗', '🍲', '🌮', '🥟', '🍛', '🥗', '🍝', '🍙', '🥓', '🍤'];
+  const list = ['🍜', 'k:bibimbap', '🍕', '🍣', 'k:tteokbokki', '🍔', '🍗', 'k:gimbap', '🍲', '🌮', 'k:jjajang', '🥟', '🍛', 'k:donkatsu', '🥗', '🍤'];
   const strip = $('titleStrip');
   const n = list.length, reps = 40;
-  strip.innerHTML = Array.from({ length: n * reps }, (_, i) => `<span>${list[i % n]}</span>`).join('');
+  strip.innerHTML = Array.from({ length: n * reps }, (_, i) => `<span>${iconSVG(list[i % n])}</span>`).join('');
   if (reduce) return;
   let idx = 0;
   const place = () => { strip.style.transform = `translateY(${-idx * 1.3}em)`; };
@@ -2095,6 +2623,117 @@ $('officeBtn').addEventListener('click', officePlay);
   setTimeout(step, 500);
 })();
 
+/* ---------- 화면 흐름: 1) 메뉴 고르기 → 2) 뽑기 방식 고르고 뽑기 → 3) 결과 창 ---------- */
+function showStep(n) {
+  const s1 = $('step1'), s2 = $('step2');
+  const show = n === 2 ? s2 : s1, hide = n === 2 ? s1 : s2;
+  if (!show.hidden) return;
+  hide.hidden = true; show.hidden = false;
+  show.classList.remove('enter'); void show.offsetWidth; show.classList.add('enter');
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => {
+    if (n === 2) {
+      pager.scrollLeft = activeIdx * pager.clientWidth;
+      resetReels(); resetVS(); newLadder(); resetOffice(); renderChips(); fitPager();
+      setStatus(MODE_IDLE[activeIdx], 'idle');
+    } else {
+      renderChips(); renderSuggestions();
+    }
+  });
+}
+// 브라우저 뒤로 가기도 같은 흐름을 따르도록 주소 끝 #play 로 2단계를 표시한다
+// 무대가 한 번 초록빛으로 번쩍 (당첨·도착·결정 순간)
+function stageFlash(paneId) {
+  const st = document.querySelector('#' + paneId + ' .stage'); if (!st || reduce) return;
+  st.classList.remove('flash'); void st.offsetWidth; st.classList.add('flash');
+  setTimeout(() => st.classList.remove('flash'), 800);
+}let stepTransition = false;
+// 1단계 → 2단계: 캡슐만 남기고 화면 전체가 사라진 뒤, 캡슐이 화면 앞으로 굴러 나와 커졌다가
+// 다시 뒤로 굴러가며 작아져 2단계 '고른 메뉴' 자리에 하나씩 들어간다 (약 1.6초)
+async function leaveStep1() {
+  const s1 = $('step1'), s2 = $('step2');
+  const balls = [...s1.querySelectorAll('#chips .cap .cap-ball')];
+  if (reduce || !balls.length || !balls[0].animate) { await sleep(reduce ? 120 : 250); return; }
+  const layer = document.createElement('div'); layer.className = 'cap-flight';
+  const clones = balls.map(b => {
+    const r = b.getBoundingClientRect();
+    const c = b.cloneNode(true); c.classList.add('fly-ball');
+    c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    layer.appendChild(c);
+    return { c, r, name: b.closest('.cap').dataset.name };
+  });
+  document.body.appendChild(layer);
+  s1.classList.add('step1-out');   // 카드 배경·글씨·입력칸이 함께 사라지고, 진짜 캡슐은 복제본으로 바뀐다
+
+  // 1) 앞으로: 화면 가운데로 모이며 커진다 (개수에 따라 격자로 배치)
+  const n = clones.length, w0 = clones[0].r.width;
+  const S = n <= 3 ? 2.2 : n <= 6 ? 1.8 : n <= 9 ? 1.5 : 1.25;
+  const cols = n <= 3 ? n : n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3);
+  const rows = Math.ceil(n / cols), cell = w0 * S + 14;
+  const cx = innerWidth / 2, cy = Math.min(innerHeight * 0.4, 320);
+  const EASE = 'cubic-bezier(.3,.75,.3,1)';
+  await Promise.all(clones.map(({ c, r }, i) => {
+    const col = i % cols, row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols);
+    const tx = cx + (col - (inRow - 1) / 2) * cell - (r.left + r.width / 2);
+    const ty = cy + (row - (rows - 1) / 2) * cell - (r.top + r.height / 2);
+    const spin = (i % 2 ? -1 : 1) * 360;
+    return c.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0deg)' },
+      { transform: `translate(${tx / 2}px, ${ty / 2 - 30}px) scale(${(1 + S) / 2}) rotate(${spin / 2}deg)`, offset: .5 },
+      { transform: `translate(${tx}px, ${ty}px) scale(${S}) rotate(${spin}deg)` },
+    ], { duration: 520, delay: i * 30, easing: EASE, fill: 'forwards' }).finished.then(() => { c.dataset.tx = tx; c.dataset.ty = ty; c.dataset.spin = spin; });
+  }));
+  await sleep(120);
+
+  // 2) 2단계를 그리되 '고른 메뉴' 캡슐은 숨겨 두고, 그 자리 좌표를 잰다
+  s2.classList.add('s2-pending');
+  s1.hidden = true; s2.hidden = false;
+  window.scrollTo(0, 0);
+  pager.scrollLeft = activeIdx * pager.clientWidth;
+  resetReels(); resetVS(); newLadder(); resetOffice(); renderChips(); fitPager();
+  setStatus(MODE_IDLE[activeIdx], 'idle');
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+  // 3) 뒤로: 각자 자기 캡슐 자리로 굴러가며 작아진다
+  await Promise.all(clones.map(({ c, r, name }, i) => {
+    const target = s2.querySelector(`#pickedChips .cap[data-name="${CSS.escape(name)}"] .cap-ball`);
+    const tr = target ? target.getBoundingClientRect() : r;
+    const tx = tr.left + tr.width / 2 - (r.left + r.width / 2), ty = tr.top + tr.height / 2 - (r.top + r.height / 2);
+    const sc = tr.width / r.width;
+    const fx = +c.dataset.tx, fy = +c.dataset.ty, spin = +c.dataset.spin;
+    return c.animate([
+      { transform: `translate(${fx}px, ${fy}px) scale(${S}) rotate(${spin}deg)` },
+      { transform: `translate(${(fx + tx) / 2}px, ${(fy + ty) / 2 - 24}px) scale(${(S + sc) / 2}) rotate(${spin / 2}deg)`, offset: .5 },
+      { transform: `translate(${tx}px, ${ty}px) scale(${sc}) rotate(0deg)` },
+    ], { duration: 520, delay: i * 30, easing: EASE, fill: 'forwards' }).finished.then(() => {
+      if (target) { const cap = target.closest('.cap'); cap.classList.add('landed'); cap.classList.add('pop'); setTimeout(() => cap.classList.remove('pop'), 500); }
+      c.remove();
+    });
+  }));
+  layer.remove();
+  s2.classList.remove('s2-pending');
+  s2.querySelectorAll('#pickedChips .cap.landed').forEach(el => el.classList.remove('landed'));
+  s1.classList.remove('step1-out');
+}
+function goStep(n) {
+  if (busy || stepTransition) return;
+  if (n === 2 && menus.length < 2) return;
+  stepTransition = true;
+  try {
+    if (n === 2 && location.hash !== '#play') location.hash = 'play';
+    else if (n === 1 && location.hash === '#play') history.back();
+  } catch (e) {}
+  const go = () => { showStep(n); stepTransition = false; };
+  if (n === 2 && !$('step1').hidden) leaveStep1().then(go);
+  else setTimeout(go, 60);   // 주소를 바꿀 수 없는 곳(일부 미리보기 창 등)에서도 화면은 바뀌게
+}
+addEventListener('hashchange', () => {
+  if (busy || stepTransition) return;
+  showStep(location.hash === '#play' && menus.length >= 2 ? 2 : 1);
+});
+$('toPlay').addEventListener('click', () => goStep(2));
+$('backBtn').addEventListener('click', () => goStep(1));
+
 /* ---------- onboarding: 서비스 소개 3장 ---------- */
 function onbSeen() { try { return localStorage.getItem('random-food-onboarding-v1') === '1'; } catch (e) { return false; } }
 const onb = $('onb'), onbTrack = $('onbTrack');
@@ -2110,9 +2749,9 @@ function onbGo(i) {
   onbTrack.scrollTo({ left: i * onbTrack.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
   setOnbIdx(i);
 }
-function openOnb() {
+function openOnb(idx = 0) {
   onb.hidden = false;
-  onbTrack.scrollLeft = 0; setOnbIdx(0);
+  onbTrack.scrollLeft = idx * onbTrack.clientWidth; setOnbIdx(idx);
   setTimeout(() => $('onbNext').focus({ preventScroll: true }), 50);
 }
 function closeOnb() {
@@ -2129,7 +2768,7 @@ onbTrack.addEventListener('scroll', () => {
 }, { passive: true });
 $('onbNext').addEventListener('click', () => (onbIdx < 2 ? onbGo(onbIdx + 1) : closeOnb()));
 $('onbClose').addEventListener('click', closeOnb);
-$('onbOpen').addEventListener('click', openOnb);
+$('onbOpen').addEventListener('click', () => openOnb(2));   // 사용 방법 장부터
 onb.addEventListener('click', e => { if (e.target === onb) closeOnb(); });
 // 마우스로도 옆으로 끌어서 넘길 수 있게
 let onbDragX = null;
@@ -2149,12 +2788,295 @@ window.addEventListener('keydown', e => {
   e.stopPropagation();
 }, true);
 
+/* ---------- 결과 창 인터랙션: 음식을 누르면 흔들리며 불꽃이 다시 터지고, 마우스를 따라 살짝 기운다 ---------- */
+(function heroInteractions() {
+  const wrap = $('charWrap'), tilt = $('popTilt'), sparks = $('sparks');
+  if (!wrap || !tilt) return;
+  const poke = () => {
+    if (reduce) return;
+    tilt.classList.remove('poke'); void tilt.offsetWidth; tilt.classList.add('poke');
+    sparks.classList.remove('again'); void sparks.offsetWidth; sparks.classList.add('again');
+    setTimeout(() => sparks.classList.remove('again'), 800);
+  };
+  $('popWrap').addEventListener('click', poke);
+  wrap.addEventListener('pointermove', e => {
+    if (reduce || e.pointerType === 'touch') return;
+    const r = wrap.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), dy = (e.clientY - (r.top + 66)) / 90;
+    tilt.style.transform = `rotateY(${(dx * 14).toFixed(1)}deg) rotateX(${(-dy * 12).toFixed(1)}deg)`;
+  });
+  wrap.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
+})();
+
+
+// 물음표 캡슐 아이콘 (아직 정해지지 않은 자리: 결승 진출 칸, 사다리 도착 칸, 김 대리 빈 모니터)
+const MYST_INNER = '<circle class="m-body" cx="16" cy="16" r="13"/><path class="m-lid" d="M3 16a13 13 0 0 1 26 0z"/><rect class="m-seam" x="3" y="14.6" width="26" height="2.8" rx="1.4"/><text class="m-q" x="16" y="26.5" text-anchor="middle">?</text>';
+const mystSVG = () => `<svg class="myst" viewBox="0 0 32 32" aria-hidden="true">${MYST_INNER}</svg>`;
+// 캡슐 삭제: 뚜껑이 열리고 음식이 연기와 함께 빠져나간 뒤 자리가 접힌다. 끝나면 done()
+function removeCapsule(li, done) {
+  if (reduce || li.classList.contains('leaving')) { if (!li.classList.contains('leaving')) done(); return; }
+  li.style.width = li.offsetWidth + 'px';
+  li.insertAdjacentHTML('beforeend', '<i class="cpuff" style="--dx:-16px;--dy:-24px;--d:.04s"></i><i class="cpuff" style="--dx:15px;--dy:-26px;--d:.09s"></i><i class="cpuff" style="--dx:0px;--dy:-32px;--d:0s"></i>');
+  void li.offsetWidth;
+  li.classList.add('leaving');
+  setTimeout(done, 620);
+}
+// 룰렛 릴 한 칸 높이를 무대 높이에 맞춘다 (위아래 빈 공간 없이 꽉 차게). 칸이 낮으면 아이콘·이름을 가로로 놓는다
+function fitSlot() {
+  const st = document.querySelector('#paneSlot .stage'), rl = $('reels');
+  if (!st || !rl || !st.clientHeight) return;
+  const vsH = $('vs').offsetHeight || 52, lights = 14, gaps = 36;
+  const h = Math.max(44, Math.min(84, Math.floor((st.clientHeight - vsH - lights - gaps) / 3)));
+  rl.style.setProperty('--H', h + 'px');
+  const wasRow = rl.classList.contains('rowmode');
+  rl.classList.toggle('rowmode', h < 66);
+  syncH();
+  if (wasRow !== (h < 66) && reels[0].items.length) reels.forEach(r => renderStrip(r, r.items)); else reels.forEach(draw);
+}
+document.querySelectorAll('.fin.empty .fe').forEach(el => { el.innerHTML = mystSVG(); });
+/* ---------- 김 대리: 줄 선 사람들의 작은 한마디 ----------
+   대기 중일 때만, 2.6초마다 한 줄씩 번갈아 가며 그 줄 음식에 어울리는 말을 작은 말풍선으로 띄웠다가 1.7초 뒤 사라진다. 한 번에 하나만. */
+const CHAT = {
+  soup: ['국물 땡긴다…', '뜨끈한 게 좋지', '해장 각'],
+  spicy: ['매운 거 땡겨', '스트레스엔 매운맛', '땀 좀 빼자'],
+  noodle: ['면이지 면', '후루룩 하고 싶다', '불기 전에 먹어야지'],
+  meat: ['고기 고기 고기', '단백질 충전', '오늘 고기 먹는 날'],
+  heavy: ['든든하게 가자', '배 채우러 왔다', '야근엔 역시'],
+  light: ['가볍게 먹자', '오후에 안 졸게', '속 편한 게 최고'],
+  rice: ['밥심이지', '밥 두 공기 각', '한국인은 밥'],
+  sweet: ['당 충전 필요해', '달달한 게 최고', '디저트 배는 따로'],
+  any: ['{m} 맛있겠다', '{m} 줄 길다…', '빨리 먹고 싶다', '여기 맛집이래', '오늘은 {m}!', '배고파…'],
+};
+function chatterLine(name) {
+  const pool = traitsOf(name).flatMap(t => CHAT[t] || []).concat(CHAT.any);
+  return say(pick(pool), name);
+}
+function showSay(i, text) {
+  const g = $('ofSay'), L = OF_LAYOUT[office.n]; if (!g || !L) return;
+  const c = L.cs[i], y = OF_TOP + L.h + 14;
+  const tx = $('ofSayText'); tx.textContent = text;
+  const w = (tx.getComputedTextLength ? tx.getComputedTextLength() : 50) + 14, h = 18;
+  const side = c > 200 ? -1 : 1;                      // 오른쪽 줄은 왼쪽으로 펼친다
+  const rx = side > 0 ? c + 12 : c - 12 - w;
+  $('ofSayRect').setAttribute('x', rx); $('ofSayRect').setAttribute('y', y - h / 2); $('ofSayRect').setAttribute('width', w); $('ofSayRect').setAttribute('height', h);
+  tx.setAttribute('x', rx + w / 2); tx.setAttribute('y', y + 0.5);
+  const ex = side > 0 ? rx : rx + w;                  // 꼬리: 말풍선 가장자리에서 사람 쪽으로
+  $('ofSayTail').setAttribute('d', `M${ex} ${y - 3} L${c + side * 5} ${y + 5} L${ex} ${y + 4} Z`);
+  g.classList.add('on');
+}
+let chatIdx = 0, chatHide = 0;
+function officeChatterTick() {
+  const g = $('ofSay'), o = $('office');
+  const idle = activeMode === 'office' && !$('step2').hidden && $('sheet').hidden && !busy && document.visibilityState === 'visible'
+    && !o.classList.contains('done') && !o.classList.contains('walking') && !o.classList.contains('zoom') && office.n >= 2;
+  if (!g || !idle) { if (g) g.classList.remove('on'); return; }
+  const i = chatIdx++ % office.n, name = office.mons[i];
+  if (!name) return;
+  showSay(i, chatterLine(name));
+  clearTimeout(chatHide); chatHide = setTimeout(() => g.classList.remove('on'), 1700);
+}
+setInterval(officeChatterTick, 2600);
+
+// 사다리 도착 칸: 물음표 면이 접히고 → 음식 면이 펼쳐지며 무대 가운데로 커지고 → 잠깐 머물다 → 흐려진다 (약 1.5초). 끊김 없이 한 흐름으로
+async function tileZoomOut(i) {
+  const t = $('lt' + i), box = $('ladder'), stage = box && box.closest('.stage');
+  if (!t || !stage || reduce || !t.animate) { revealTile(i, false); await sleep(reduce ? 200 : 450); return; }
+  box.classList.add('zoomout');                 // 나머지 사다리는 흐려진다
+  t.classList.add('zooming');                   // 제자리 뒤집기·통통 애니메이션은 끄고 아래 연출로 대신한다
+  const tr = t.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  const dx = (sr.left + sr.width / 2) - (tr.left + tr.width / 2);
+  const dy = (sr.top + sr.height * 0.44) - (tr.top + tr.height / 2);
+  const half = tr.width / 2;
+  // 1) 물음표 면이 접힌다
+  await t.animate([
+    { transform: `translate(${-half}px, 0) rotateY(0deg) scale(1)` },
+    { transform: `translate(${-half}px, 0) rotateY(90deg) scale(1.1)` },
+  ], { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished;
+  revealTile(i, false);                         // 뒷면 = 음식 아이콘 (초록 칸)
+  // 2) 음식 면이 펼쳐지며 가운데로 커진다
+  setTimeout(() => stageFlash('paneLadder'), 520);
+  await t.animate([
+    { transform: `translate(${-half}px, 0) rotateY(-90deg) scale(1.1)` },
+    { transform: `translate(${-half + dx}px, ${dy}px) rotateY(0deg) scale(3)` },
+  ], { duration: 720, easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'forwards' }).finished;
+  // 3) 잠깐 머무른다
+  await sleep(240);
+  // 4) 살짝 더 커지며 흐려진다
+  await t.animate([
+    { transform: `translate(${-half + dx}px, ${dy}px) rotateY(0deg) scale(3)`, opacity: 1 },
+    { transform: `translate(${-half + dx}px, ${dy - 14}px) rotateY(0deg) scale(3.2)`, opacity: 0 },
+  ], { duration: 380, easing: 'ease-in', fill: 'forwards' }).finished;
+}
+/* ---------- 글자를 줄여서라도 다 보이게 (… 으로 자르지 않는다) ---------- */
+const _measureCtx = document.createElement('canvas').getContext('2d');
+function fitFontPx(text, maxW, base, min, weight = 700) {
+  if (!text || maxW <= 0) return base;
+  _measureCtx.font = `${weight} ${base}px ${getComputedStyle(document.body).fontFamily}`;
+  const w = _measureCtx.measureText(text).width;
+  if (w <= maxW) return base;
+  return Math.max(min, Math.floor(base * maxW / w * 10) / 10);
+}
+// 캡슐 아래 이름: 3글자까지는 한 줄, 그 이상은 두 줄. 공백이 있으면 가운데에 가장 가까운 공백에서 나눈다
+function capNameLines(m) {
+  if (m.length <= 3) return [m];
+  const spaces = [...m].map((ch, i) => ch === ' ' ? i : -1).filter(i => i > 0 && i < m.length - 1);
+  if (spaces.length) {
+    const mid = m.length / 2;
+    const at = spaces.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
+    return [m.slice(0, at), m.slice(at + 1)];
+  }
+  const cut = Math.ceil(m.length / 2);
+  return [m.slice(0, cut), m.slice(cut)];
+}
+function capName(m) { return capNameLines(m).map(esc).join('<br>'); }
+// 이름 칸 폭에 맞춰 글자 크기를 줄인다 (두 줄 중 긴 줄 기준). 칸 높이는 고정이라 캡슐 줄 간격은 변하지 않는다
+function fitCapNames(ul) {
+  ul.querySelectorAll('.cap[data-name] .cap-name').forEach(nm => {
+    const name = nm.closest('.cap').dataset.name;
+    const maxW = nm.clientWidth || parseFloat(getComputedStyle(nm).maxWidth) || 64;
+    const fs = Math.min(...capNameLines(name).map(line => fitFontPx(line, maxW, 13, 8.5, 600)));
+    nm.style.fontSize = fs + 'px';
+  });
+}
+/* ==================== 확장 기능: 최근 먹은 메뉴 빼기 · 링크 공유 · 결과 공유 카드 ==================== */
+const SITE_URL = 'https://hanjusung318-hub.github.io/RamdomfoodMachine.github.io/';
+const EXT_KEY = 'random-food-ext-v1';
+const RECENT_DAYS = 3;
+const PCOLORS = ['#FF6B6B', '#4D96FF', '#6BCB77', '#FFB400', '#B36BFF', '#FF8FAB'];
+let decisions = [];       // [{ n, ts }]  "이걸로 결정"한 기록
+let excludeRecent = true; // 최근 먹은 메뉴를 뽑기에서 뺄지
+let lastWinner = null;
+try {
+  const e = JSON.parse(localStorage.getItem(EXT_KEY) || '{}');
+  if (Array.isArray(e.decisions)) decisions = e.decisions.filter(d => d && d.n && d.ts).slice(-60);
+  if (typeof e.excludeRecent === 'boolean') excludeRecent = e.excludeRecent;
+} catch (err) {}
+function saveExt() { try { localStorage.setItem(EXT_KEY, JSON.stringify({ decisions, excludeRecent })); } catch (e) {} }
+
+/* ---- 링크로 받은 후보 메뉴 불러오기: ?m=김치찌개,돈까스 ---- */
+let importedCount = 0;
+try {
+  const q = new URLSearchParams(location.search).get('m');
+  if (q) {
+    const list = [...new Set(q.split(',').map(s => decodeURIComponent(s).trim().replace(/\s+/g, ' ')).filter(s => s && s.length <= 14))].slice(0, 12);
+    if (list.length) { menus = list; save(); importedCount = list.length; }
+    history.replaceState(null, '', location.pathname);
+  }
+} catch (e) {}
+
+/* ---- 최근 먹은 메뉴 ---- */
+const recentSet = () => { const lim = Date.now() - RECENT_DAYS * 864e5; return new Set(decisions.filter(d => d.ts > lim).map(d => d.n)); };
+// 실제로 뽑기에 들어가는 메뉴: 최근 먹은 메뉴를 뺀다. 빼면 2개가 안 되면 그냥 다 넣는다
+function pool() { return menus; }   // (예전엔 최근 메뉴를 뺐지만, 이제는 스위치로 직접 지운다)
+function recordDecision() {
+  if (!lastWinner) return;
+  decisions.push({ n: lastWinner, ts: Date.now() });
+  if (decisions.length > 60) decisions = decisions.slice(-60);
+  saveExt();
+  renderChips();
+}
+function renderRecentRow() {
+  const row = $('recentRow'); if (!row) return;
+  const r = recentSet(), cnt = menus.filter(m => r.has(m)).length;
+  row.hidden = !cnt;
+  if (!cnt) return;
+  $('recentToggle').checked = false;
+  $('recentText').textContent = '최근 메뉴 지우기';
+}
+const recentBadge = m => (recentSet().has(m) ? '<span class="cap-recent" title="최근 3일 안에 먹었어요">최근</span>' : '');
+
+// 스위치를 켜면 최근 3일 안에 먹은 메뉴 캡슐이 (삭제 연출과 함께) 사라지고, 이 줄도 사라진다
+$('recentToggle').addEventListener('change', e => {
+  if (!e.target.checked || busy) return;
+  const r = recentSet(), gone = menus.filter(m => r.has(m));
+  if (!gone.length) { renderRecentRow(); return; }
+  const lis = [...$('chips').querySelectorAll('.cap[data-name]')].filter(li => r.has(li.dataset.name));
+  lis.forEach(li => removeCapsule(li, () => {}));
+  setTimeout(() => { menus = menus.filter(m => !r.has(m)); changed(); hint(`최근 먹은 메뉴 ${gone.length}개를 지웠어요.`); }, reduce ? 0 : 640);
+});
+
+/* ---- 후보 메뉴 링크 공유 ---- */
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+/* ---- 결과 공유 카드 (1080×1080 PNG) ---- */
+function rrect(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+const loadImg = src => new Promise((res, rej) => { if (!src) return rej(new Error('no image')); const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+async function buildShareCard(W) {
+  const S = 1080, c = document.createElement('canvas'); c.width = c.height = S;
+  const x = c.getContext('2d'), F = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  try { await Promise.all(['900 110px', '800 36px', '600 38px', '500 30px'].map(f => document.fonts.load(`${f} "Noto Sans KR"`))); } catch (e) {}
+  x.fillStyle = '#F5F5F7'; x.fillRect(0, 0, S, S);
+  x.shadowColor = 'rgba(0,0,0,.08)'; x.shadowBlur = 40; x.shadowOffsetY = 16;
+  rrect(x, 60, 60, S - 120, S - 120, 56); x.fillStyle = '#FFFFFF'; x.fill();
+  x.shadowColor = 'transparent';
+  const d = new Date(), p2 = n => String(n).padStart(2, '0');
+  x.textBaseline = 'alphabetic';
+  x.fillStyle = '#0071E3'; x.font = `800 36px ${F}`; x.textAlign = 'left'; x.fillText('랜덤 음식 뽑기', 124, 156);
+  x.fillStyle = '#6E6E73'; x.font = `600 30px ${F}`; x.textAlign = 'right';
+  x.fillText(`${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} (${'일월화수목금토'[d.getDay()]}) ${p2(d.getHours())}:${p2(d.getMinutes())}`, S - 124, 156);
+  // 빛살
+  x.save(); x.translate(S / 2, 430); x.globalAlpha = .13;
+  for (let i = 0; i < 12; i++) { x.rotate(Math.PI / 6); x.fillStyle = '#0071E3'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-40, -330); x.lineTo(40, -330); x.closePath(); x.fill(); }
+  x.restore();
+  // 음식
+  const e = emojiFor(W);
+  try { const im = await loadImg(emojiImage(e)); x.drawImage(im, S / 2 - 190, 240, 380, 380); }
+  catch (err) { x.font = `300px ${EMOJI_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(isCustom(e) ? '🍽️' : e, S / 2, 430); x.textBaseline = 'alphabetic'; }
+  // 이름
+  x.fillStyle = '#1D1D1F'; x.textAlign = 'center';
+  let fs = 110; x.font = `900 ${fs}px ${F}`;
+  while (x.measureText(W).width > S - 260 && fs > 48) { fs -= 4; x.font = `900 ${fs}px ${F}`; }
+  x.fillText(W, S / 2, 760);
+  // 설명
+  const modeLabel = { slot: '룰렛', ladder: '사다리', office: '김 대리' }[activeMode] || '뽑기';
+  x.fillStyle = '#6E6E73'; x.font = `600 38px ${F}`; x.fillText(`오늘은 이거다! ${modeLabel}로 뽑았어요`, S / 2, 832);
+  x.fillStyle = '#8E8E93'; x.font = `500 28px ${F}`; x.fillText(SITE_URL.replace(/^https?:\/\//, ''), S / 2, S - 104);
+  return c;
+}
+function shareNote(text, warn) {
+  const n = $('shareNote'); if (!n) return;
+  n.textContent = text; n.hidden = !text; n.classList.toggle('warn', !!warn);
+}
+async function shareResult() {
+  const W = lastWinner; if (!W) return;
+  const btn = $('btnShare'); btn.disabled = true; btn.textContent = '카드 만드는 중…'; shareNote('');
+  try {
+    const c = await buildShareCard(W);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    const file = new File([blob], `random-food-${W}.png`, { type: 'image/png' });
+    const text = `오늘은 ${W}! 랜덤 음식 뽑기로 골랐어요 👉 ${SITE_URL}`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: '랜덤 음식 뽑기', text });
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      const copied = await copyText(text);
+      shareNote(copied ? '결과 카드 이미지를 저장했어요. 공유 문구도 복사해 뒀어요.' : '결과 카드 이미지를 저장했어요.');
+    }
+  } catch (e) {
+    if (!e || e.name !== 'AbortError') shareNote('공유에 실패했어요. 다시 시도해 주세요.', true);
+  }
+  btn.disabled = false; btn.textContent = '결과 공유';
+}
+$('btnShare') && $('btnShare').addEventListener('click', shareResult);
+
 /* ---------- init ---------- */
+document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = iconSVG(el.dataset.ic); });   // 소개 화면 등 고정 아이콘
 renderChips();
 resetReels();
 newLadder();
 resetOffice();
 renderSuggestions();
 hint(guideHint());
+if (importedCount) setTimeout(() => hint(`공유받은 메뉴 ${importedCount}개를 불러왔어요.`), 400);
 if (!onbSeen()) openOnb();
+// 새로 열면 항상 1단계부터 (주소에 #play 가 남아 있으면 지운다)
+if (location.hash === '#play') history.replaceState(null, '', location.href.split('#')[0]);
 </script>
+
+</body></html>
