@@ -942,9 +942,12 @@ html { overscroll-behavior-y: none; }
 .sheet-actions .btn.share { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .sheet-actions .btn.share svg { width: 16px; height: 16px; }
 /* ---------- 간격 넓히기 · 추천 '바꿈' 버튼 ---------- */
-.card.cand { gap: 18px; }
-.cand-zone { gap: 14px; }
-.sug-block { padding-top: 16px; gap: 0; }
+.card.cand { gap: 24px; padding: 24px 22px 22px; }
+.cand-zone { gap: 18px; }
+.sug-block { padding-top: 20px; gap: 0; }
+.sug-list { gap: 10px; }
+.caps { gap: 16px 10px; }
+.btn-next { margin-top: 4px; }
 .recent-row { margin-top: 2px; }
 .sug.swap { border-style: solid; border-color: var(--line); background: var(--fill); color: var(--fg); }   /* 마지막 추천 칩 바로 뒤에 이어서 놓인다 */
 /* 일반 칩은 오른쪽에 + 배지가 있어 안쪽 여백이 비대칭(왼쪽 11 / 오른쪽 5)이지만, 바꿈 버튼은 배지가 없으니 양쪽을 같게 */
@@ -953,7 +956,7 @@ html { overscroll-behavior-y: none; }
 .sug.swap .em { display: grid; place-items: center; }
 .sug.swap .em svg { width: 15px; height: 15px; }
 .sug.swap:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: transparent; }
-@media (max-height: 940px) { .card.cand { gap: 16px; } .cand-zone { gap: 12px; } }
+@media (max-height: 940px) { .card.cand { gap: 20px; padding: 22px 20px 20px; } .cand-zone { gap: 15px; } .caps { gap: 14px 8px; } }
 /* ==================== 마무리 디테일: 소리 토글 · 한 마디 말풍선 · 흔들기 · 결정 스티커 · 빈 첫 화면 ==================== */
 /* 소리·진동 버튼: 켜짐 = 스피커+음파, 꺼짐 = 스피커에 빗금 */
 .icon-btn.snd .slash { display: none; }
@@ -2781,7 +2784,15 @@ addEventListener('hashchange', () => {
   if (busy || stepTransition) return;
   showStep(location.hash === '#play' && menus.length >= 2 ? 2 : 1);
 });
-$('toPlay').addEventListener('click', () => goStep(2));
+$('toPlay').addEventListener('click', () => {
+  // iPhone: 동작 감지 권한은 사용자 탭 안에서만 물을 수 있어서, 처음 '뽑으러 가기'를 누를 때 한 번 묻는다 (거절해도 뽑기는 그대로 진행)
+  if (typeof motionNeedsAsk === 'function' && motionNeedsAsk() && !shakeOn && !shakeAsked) {
+    shakeAsked = true;
+    try { DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') startShake(); }).catch(() => {}); } catch (e) {}
+  }
+  goStep(2);
+});
+let shakeAsked = false;
 $('backBtn').addEventListener('click', () => goStep(1));
 
 /* ---------- onboarding: 서비스 소개 3장 ---------- */
@@ -3273,9 +3284,8 @@ function startShake() {
 }
 function updateShakeTip() {
   const tip = $('shakeTip'); if (!tip) return;
-  const show = coarse && hasMotion && menus.length >= 2;
-  tip.hidden = !show;
-  if (!show) return;
+  tip.hidden = true;   // 안내 문구는 보이지 않는다 (기능은 그대로)
+  return;
   if (motionNeedsAsk() && !shakeOn) {
     tip.innerHTML = '📳 <button type="button" class="link" id="shakeAsk">흔들어서 뽑기 켜기</button>';
     $('shakeAsk').addEventListener('click', async () => {
