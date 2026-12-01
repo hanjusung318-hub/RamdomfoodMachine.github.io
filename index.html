@@ -808,6 +808,8 @@ html { overscroll-behavior-y: none; }
 .step.s2-pending.enter { animation: none; }
 .step.s2-pending #pickedChips .cap-ball { animation: none; visibility: hidden; }
 .step.s2-pending #pickedChips .cap.landed .cap-ball { visibility: visible; }
+/* 무대 높이가 0에서 늘어나는 전환(.25s) 때문에 도착 좌표가 어긋나지 않도록, 캡슐이 날아오는 동안은 높이를 바로 맞춘다 */
+.step.s2-pending .pager { transition: none; }
 
 /* ---------- 룰렛: 레버 당기듯 '킥', 리치 때 가운데 칸 떨림, 당첨 번쩍 ---------- */
 .machine.kick .reels { animation: kick .4s cubic-bezier(.3,1.5,.5,1); }
@@ -926,7 +928,7 @@ html { overscroll-behavior-y: none; }
 .cap-recent { position: absolute; right: 0; top: 34px; padding: 1px 5px; border-radius: 6px; background: var(--orange); color: #fff; font-size: 9px; font-weight: 800; line-height: 1.3; pointer-events: none; }
 #pickedChips .cap-recent { top: 28px; font-size: 8.5px; }
 .cap.recent .cap-ball, .cap.recent .cap-name { opacity: .45; }
-/* 최근 먹은 메뉴 빼기 스위치 */
+/* 뽑았던 음식 지우기 스위치 */
 .recent-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--muted); cursor: pointer; user-select: none; }
 .recent-row input { position: absolute; opacity: 0; width: 0; height: 0; }
 .recent-row .switch { flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--dot); position: relative; transition: background .2s; }
@@ -952,6 +954,36 @@ html { overscroll-behavior-y: none; }
 .sug.swap .em svg { width: 15px; height: 15px; }
 .sug.swap:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: transparent; }
 @media (max-height: 940px) { .card.cand { gap: 16px; } .cand-zone { gap: 12px; } }
+/* ==================== 마무리 디테일: 소리 토글 · 한 마디 말풍선 · 흔들기 · 결정 스티커 · 빈 첫 화면 ==================== */
+/* 소리·진동 버튼: 켜짐 = 스피커+음파, 꺼짐 = 스피커에 빗금 */
+.icon-btn.snd .slash { display: none; }
+.icon-btn.snd.off .wav { display: none; }
+.icon-btn.snd.off .slash { display: block; }
+/* 결과 말풍선: 메뉴 멘트 → 3초 뒤 시간대·요일 한 마디로 바뀐다. 누르면 번갈아 보인다 */
+.bubble { cursor: pointer; }
+.bubble-t { display: block; transition: opacity .18s ease, transform .18s ease; }
+.bubble-t.out { opacity: 0; transform: translateY(-5px); }
+/* 흔들어서 뽑기 안내 (터치 기기에서만 보인다) */
+.shake-tip { margin: -6px 0 0; text-align: center; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.shake-tip .link { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#chips.shaking .cap { animation: capshake .42s ease-in-out infinite; animation-delay: calc(var(--i) * -.06s); }
+@keyframes capshake { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-3px, -4px) rotate(-9deg); } 50% { transform: translate(2px, 1px) rotate(6deg); } 75% { transform: translate(3px, -3px) rotate(9deg); } }
+/* 결정 스티커: '이걸로 결정'을 누르면 캡슐 왼쪽 위에 날짜 스티커가 찍힌다 (오늘 · 어제 · 11/30). 오른쪽 위는 삭제 버튼 자리 */
+.cap-recent { right: auto; left: -6px; top: -7px; padding: 2px 6px; border-radius: 999px; font-size: 9.5px; letter-spacing: -0.01em; transform: rotate(-12deg); box-shadow: 0 0 0 2px var(--card), 0 2px 6px rgba(0,0,0,.14); z-index: 2; }
+#pickedChips .cap-recent { top: -6px; left: -5px; font-size: 9px; padding: 1.5px 5px; }
+.cap.recent .cap-ball, .cap.recent .cap-name { opacity: .72; }
+.cap-recent.stamp { animation: stampin .55s cubic-bezier(.2,1.4,.4,1) .3s backwards; }
+@keyframes stampin { 0% { transform: rotate(24deg) scale(2.6); opacity: 0; } 55% { transform: rotate(-15deg) scale(.9); opacity: 1; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
+/* 빈 첫 화면: 점선 캡슐 세 개가 숨 쉬듯 깜빡이고, 추천 칩 하나가 들썩인다 */
+.cap.ghost { pointer-events: none; }
+.cap.ghost .cap-ball { background: transparent; box-shadow: none; outline: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); outline-offset: -1.5px; animation: ghostbreathe 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .35s); }
+.cap.ghost .cap-ball::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--muted); opacity: .45; }
+.cap.ghost .cap-name::after { content: ""; display: block; width: 26px; height: 7px; margin: 5px auto 0; border-radius: 4px; background: var(--fill); }
+@keyframes ghostbreathe { 0%, 100% { opacity: .45; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.04); } }
+.sug.nudge { animation: nudge 2.8s ease-in-out 1s infinite; }
+.sug.nudge:active { animation: none; }
+@keyframes nudge { 0%, 24%, 100% { transform: none; } 6% { transform: translateY(-5px) rotate(-3deg); } 12% { transform: translateY(0) rotate(2deg); } 18% { transform: translateY(-2px) rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .cap.ghost .cap-ball, .sug.nudge, #chips.shaking .cap, .cap-recent.stamp { animation: none; } }
 </style>
 
 <main class="wrap">
@@ -969,7 +1001,9 @@ html { overscroll-behavior-y: none; }
       <div class="card-head">
         <h2 id="h-cand">어떤 메뉴 중에 고를까요?</h2>
         <div class="head-right">
-          <button class="icon-btn" id="onbOpen" type="button" aria-label="서비스 소개 다시 보기">
+<button class="icon-btn snd" type="button" aria-pressed="true" aria-label="소리·진동 끄기">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="spk" d="M2.5 6h2.6L8.6 3v10L5.1 10H2.5z" fill="currentColor"/><path class="wav" d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.5 3.7a6 6 0 0 1 0 8.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="slash" d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>          <button class="icon-btn" id="onbOpen" type="button" aria-label="서비스 소개 다시 보기">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="8" cy="12" r=".9" fill="currentColor"/></svg>
           </button>
           <button class="icon-btn" id="clearMenus" type="button" aria-label="후보 메뉴 모두 지우기">
@@ -990,6 +1024,7 @@ html { overscroll-behavior-y: none; }
         <div class="sug-list" id="sugList" role="list" aria-label="추천 메뉴"></div>
       </div>
       <button class="btn-spin btn-next" id="toPlay" type="button">다음</button>
+      <p class="shake-tip" id="shakeTip" hidden></p>
     </div>
   </section>
 
@@ -1002,7 +1037,9 @@ html { overscroll-behavior-y: none; }
         </button>
         <h2>고른 메뉴</h2>
         <span class="pill" id="modePill">6개 중 1개</span>
-      </div>
+<button class="icon-btn snd" type="button" aria-pressed="true" aria-label="소리·진동 끄기">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path class="spk" d="M2.5 6h2.6L8.6 3v10L5.1 10H2.5z" fill="currentColor"/><path class="wav" d="M10.6 5.6a3.4 3.4 0 0 1 0 4.8M12.5 3.7a6 6 0 0 1 0 8.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="slash" d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>      </div>
       <ul class="chips" id="pickedChips"></ul>
       <p class="picked-note" id="pickedNote" hidden></p>
     </div>
@@ -1104,7 +1141,7 @@ html { overscroll-behavior-y: none; }
 <div class="backdrop" id="sheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tName">
     <div class="hero">
-      <div class="bubble" id="bubble">이거 먹어!</div>
+      <div class="bubble" id="bubble"><span class="bubble-t" id="bubbleT">이거 먹어!</span></div>
       <div class="char-wrap" id="charWrap" aria-hidden="true">
         <div class="rays"></div>
         <div class="char-big" id="charBig"></div>
@@ -1585,8 +1622,8 @@ $('charBig').innerHTML = charSVG();
 });
 
 /* ---------- menus ---------- */
-// 처음 열면 직장인 점심 단골 메뉴로 시작한다 (앞의 3개는 김 대리 모니터에도 그대로 쓰인다)
-const DEFAULT_MENUS = ['김치찌개', '돈까스', '쌀국수', '제육볶음', '초밥', '마라탕'];
+// 처음 열면 후보 메뉴는 비어 있다 (직접 넣거나 추천 메뉴를 눌러 담는다)
+const DEFAULT_MENUS = [];
 // 추천 메뉴 후보 (후보 메뉴에 없는 것만 8개씩 보여 준다)
 const SUGGEST_POOL = ['된장찌개', '순두부찌개', '부대찌개', '짜장면', '짬뽕', '냉면', '칼국수', '비빔밥', '김밥', '떡볶이',
   '라멘', '우동', '카레', '햄버거', '피자', '치킨', '샐러드', '포케', '국밥', '감자탕', '닭갈비', '삼겹살', '파스타',
@@ -1633,6 +1670,7 @@ function fillChipList(ul, withAdd) {
     });
     ul.appendChild(li);
   });
+  if (!menus.length && ul.id === 'chips') ul.insertAdjacentHTML('beforeend', [0, 1, 2].map(i => `<li class="cap ghost" aria-hidden="true" style="--i:${i}"><span class="cap-ball"></span><span class="cap-name"></span></li>`).join(''));
   fitCapNames(ul);
   if (withAdd) {
     const li = document.createElement('li'); li.className = 'cap cap-addwrap';
@@ -1646,7 +1684,7 @@ function fillChipList(ul, withAdd) {
 function flyToCapsule(name, from) {
   const cap = $('chips').querySelector(`.cap[data-name="${CSS.escape(name)}"]`);
   if (!cap) return;
-  const land = () => { cap.classList.remove('incoming'); cap.classList.add('pop'); setTimeout(() => cap.classList.remove('pop'), 500); };
+  const land = () => { cap.classList.remove('incoming'); cap.classList.add('pop'); SFX.pop(); setTimeout(() => cap.classList.remove('pop'), 500); };
   if (reduce || !from || !cap.animate) { land(); return; }
   const ball = cap.querySelector('.cap-ball').getBoundingClientRect();
   const size = 30;
@@ -1677,7 +1715,7 @@ function renderChips() {
   const next = $('toPlay');
   next.disabled = n < 2 || busy;
   next.textContent = n < 2 ? '메뉴를 2개 이상 넣어 주세요' : `메뉴 ${pn}개로 뽑으러 가기`;
-  renderRecentRow();
+  renderRecentRow(); updateShakeTip();
   const note = $('pickedNote');
   note.hidden = !(activeMode === 'office' && pn > 5);
   note.textContent = COPY.officeOver;
@@ -1768,6 +1806,7 @@ function renderSuggestions() {
     const r = document.createElement('div');
     r.className = 'sug-row'; r.setAttribute('role', 'listitem');
     row.forEach(m => r.appendChild(sugButton(m)));
+    if (idx === 0 && menus.length < 2) { const f = r.querySelector('.sug'); if (f) f.classList.add('nudge'); }   // 비어 있을 땐 첫 추천 칩이 "여기 눌러" 하고 들썩인다
     if (idx === 1) r.appendChild(swapButton());
     list.appendChild(r);
   });
@@ -1924,6 +1963,8 @@ function tick(t) {
     if (r.anim) {
       const a = r.anim, k = Math.min(1, (t - a.t0) / a.d);
       r.p = a.p0 + (a.pT - a.p0) * a.ease(k);
+      const cell = Math.floor(r.p);
+      if (cell !== r.cell) { r.cell = cell; if (a.pT - r.p < 5) SFX.tick(); }   // 멈추기 직전 칸마다 '틱'
       if (k >= 1) { r.p = a.pT; r.anim = null; r.speed = 0; a.done(); }
     } else if (r.speed > 0) r.p += r.speed * dt;
     else { r.win.classList.remove('blur'); continue; }
@@ -1952,7 +1993,7 @@ function stopAt(r, name, d, power) {
     let delta = (((idx - cur) % r.n) + r.n) % r.n;
     if (delta > r.n / 2 && ideal + delta - r.n > r.p + 1) delta -= r.n;
     r.anim = { p0: r.p, pT: ideal + delta, t0: performance.now(), d, ease: k => 1 - Math.pow(1 - k, power), done };
-  }).then(() => { r.win.classList.remove('thunk'); void r.win.offsetWidth; r.win.classList.add('thunk'); });
+  }).then(() => { r.win.classList.remove('thunk'); void r.win.offsetWidth; r.win.classList.add('thunk'); SFX.thunk(); });
 }
 function nudge(r, steps, d) {
   const back = k => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
@@ -2003,7 +2044,7 @@ async function spin() {
   vsNames[1] = B; setFin($('finB'), B, '결승 진출');
 
   // REACH: 가운데 릴은 두 결승 진출 메뉴만 번갈아 돈다
-  setStatus('리치!', 'reach');
+  setStatus('리치!', 'reach'); SFX.reach();
   $('reels').classList.add('reach'); $('vs').classList.add('live');
   const pp = reels[1].p; renderStrip(reels[1], [A, B]); reels[1].p = pp;
   reachWatch = true;
@@ -2015,7 +2056,7 @@ async function spin() {
   if (fake) {
     setStatus(`${L}…?`, 'reach');
     await sleep(400);
-    setStatus('역전!', 'flip');
+    setStatus('역전!', 'flip'); SFX.flip();
     await sleep(150);
     await nudge(reels[1], 1, 380);
     flipped = true;
@@ -2067,7 +2108,12 @@ function openSheet(W, L, flipped, note) {
   const d = new Date(), p2 = n => String(n).padStart(2, '0');
   $('tLabel').textContent = `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())} (${'일월화수목금토'[d.getDay()]}) ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   $('tName').textContent = W;
-  $('bubble').textContent = lineFor(W);
+  sheetLine = lineFor(W); sheetQuip = quipFor(W, d); bubbleAlt = false;
+  $('bubbleT').textContent = sheetLine; $('bubbleT').classList.remove('out');
+  clearTimeout(quipTimer);
+  quipTimer = setTimeout(() => { bubbleAlt = true; setBubble(sheetQuip); SFX.blip(); }, reduce ? 1500 : 3400);   // 메뉴 멘트 → 시간대 한 마디
+  setTimeout(() => SFX.land(), reduce ? 0 : 450);                       // 뽑이 착지
+  setTimeout(() => { SFX.lid(); buzz(25); }, reduce ? 0 : 1000);       // 뚜껑 열림
   $('tLine').textContent = flipped ? COPY.flipped : '';
   $('tLine').hidden = !flipped;
   $('tLine2').textContent = L ? COPY.loser(L) : (note || '');
@@ -2079,6 +2125,7 @@ function openSheet(W, L, flipped, note) {
 }
 function closeSheet(then) {
   const s = $('sheet');
+  clearTimeout(quipTimer);
   s.classList.remove('open');
   setTimeout(() => {
     s.hidden = true;
@@ -2091,12 +2138,13 @@ function closeSheet(then) {
     $(MODE_BTN[activeMode]).focus({ preventScroll: true });
   }, reduce ? 0 : 280);
 }
-$('btnOk').addEventListener('click', () => { recordDecision(); closeSheet(); });
+$('btnOk').addEventListener('click', () => { recordDecision(); closeSheet(); setTimeout(() => { SFX.ok(); buzz(20); }, reduce ? 0 : 300); });   // 닫힌 뒤 스티커가 찍히며 소리
 $('btnAgain').addEventListener('click', () => closeSheet(modePlay));
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 
 /* ---------- confetti ---------- */
 function confetti() {
+  SFX.win(); buzz([40, 60, 90]);
   if (reduce) return;
   const c = $('confetti'), ctx = c.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
@@ -2309,11 +2357,13 @@ async function ladderPlay(start) {
   const trail = $('ladTrail'); trail.style.strokeDasharray = len; trail.style.strokeDashoffset = len;
   // 출발부터 결과까지 약 4~5초: 가림막 0.3 → 내려가기 2.4~3.4 → 공개 0.5
   const dur = reduce ? 200 : Math.max(3200, Math.min(3800, len * 3));
+  let lastSeg = -1;
   await new Promise(done => {
     const t0 = performance.now();
     (function frame(t) {
       const k = Math.min(1, (t - t0) / dur);
       const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const seg = Math.floor(len * e / 30); if (seg !== lastSeg) { lastSeg = seg; SFX.tick(); }   // 30px 마다 발걸음
       path.style.strokeDashoffset = len * (1 - e); trail.style.strokeDashoffset = len * (1 - e);
       const p = path.getPointAtLength(len * e);
       dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
@@ -2324,7 +2374,7 @@ async function ladderPlay(start) {
   setTimeout(() => { dot.setAttribute('cx', -50); dot.style.opacity = ''; dot.style.transition = ''; }, 300);
   const W = ladder.bottom[end];
   ladder.done = true;
-  setStatus('도착!', 'win');
+  setStatus('도착!', 'win'); SFX.thunk();
   await tileZoomOut(end);   // 뒤집히며 커졌다가 흐려지며 사라진 뒤 결과 창
   confetti();
   setBusy(false);
@@ -2558,7 +2608,7 @@ async function officePlay() {
   const TICKS = 9;
   const swing = async (i, idx, line) => {
     cur = idx;
-    lookAt(idx);
+    lookAt(idx); SFX.blip();
     think(line || (i < 4 ? pick(QUICK) : thoughtAbout(mons[idx], i % 2 === 0)));
     await sleep(100 + i * i * 5.5);
   };
@@ -2579,13 +2629,13 @@ async function officePlay() {
   $('ofMon' + target).classList.add('win');
   if (c === 160) o.classList.add('hide-bubble');   // 가운데 줄로 갈 땐 말풍선이 길을 막지 않게 숨긴다
   else think(say('{m} 줄 서러 간다', W));
-  o.classList.add('walking');
+  o.classList.add('walking'); SFX.steps();
   $('ofMe').style.transform = ofWalkTransform(L, target);
   await sleep(880);
   o.classList.remove('walking');
 
   // 고른 모니터가 화면 가운데로 커지면서 결과 창으로 이어진다
-  o.classList.add('zoom');
+  o.classList.add('zoom'); SFX.whoosh();
   $('ofMon' + target).style.transform = `translate(${160 - c}px, ${OF_VB_H / 2 - (OF_TOP + L.h / 2)}px) scale(${L.zoom})`;
   await sleep(520);
   confetti();
@@ -2662,7 +2712,7 @@ async function leaveStep1() {
     layer.appendChild(c);
     return { c, r, name: b.closest('.cap').dataset.name };
   });
-  document.body.appendChild(layer);
+  document.body.appendChild(layer); SFX.whoosh();
   s1.classList.add('step1-out');   // 카드 배경·글씨·입력칸이 함께 사라지고, 진짜 캡슐은 복제본으로 바뀐다
 
   // 1) 앞으로: 화면 가운데로 모이며 커진다 (개수에 따라 격자로 배치)
@@ -2706,7 +2756,7 @@ async function leaveStep1() {
       { transform: `translate(${(fx + tx) / 2}px, ${(fy + ty) / 2 - 24}px) scale(${(S + sc) / 2}) rotate(${spin / 2}deg)`, offset: .5 },
       { transform: `translate(${tx}px, ${ty}px) scale(${sc}) rotate(0deg)` },
     ], { duration: 520, delay: i * 30, easing: EASE, fill: 'forwards' }).finished.then(() => {
-      if (target) { const cap = target.closest('.cap'); cap.classList.add('landed'); cap.classList.add('pop'); setTimeout(() => cap.classList.remove('pop'), 500); }
+      if (target) { const cap = target.closest('.cap'); cap.classList.add('landed'); cap.classList.add('pop'); SFX.plink(i); setTimeout(() => cap.classList.remove('pop'), 500); }
       c.remove();
     });
   }));
@@ -2818,7 +2868,7 @@ function removeCapsule(li, done) {
   li.style.width = li.offsetWidth + 'px';
   li.insertAdjacentHTML('beforeend', '<i class="cpuff" style="--dx:-16px;--dy:-24px;--d:.04s"></i><i class="cpuff" style="--dx:15px;--dy:-26px;--d:.09s"></i><i class="cpuff" style="--dx:0px;--dy:-32px;--d:0s"></i>');
   void li.offsetWidth;
-  li.classList.add('leaving');
+  li.classList.add('leaving'); SFX.whoosh();
   setTimeout(done, 620);
 }
 // 룰렛 릴 한 칸 높이를 무대 높이에 맞춘다 (위아래 빈 공간 없이 꽉 차게). 칸이 낮으면 아이콘·이름을 가로로 놓는다
@@ -2973,7 +3023,7 @@ function recordDecision() {
   decisions.push({ n: lastWinner, ts: Date.now() });
   if (decisions.length > 60) decisions = decisions.slice(-60);
   saveExt();
-  renderChips();
+  stampName = lastWinner; renderChips(); stampName = null;   // 방금 결정한 캡슐에만 스티커 찍히는 연출
 }
 function renderRecentRow() {
   const row = $('recentRow'); if (!row) return;
@@ -2981,18 +3031,28 @@ function renderRecentRow() {
   row.hidden = !cnt;
   if (!cnt) return;
   $('recentToggle').checked = false;
-  $('recentText').textContent = '최근 메뉴 지우기';
+  $('recentText').textContent = '뽑았던 음식 지우기';
 }
-const recentBadge = m => (recentSet().has(m) ? '<span class="cap-recent" title="최근 3일 안에 먹었어요">최근</span>' : '');
+// 스티커 글씨: 오늘 · 어제 · 11/30 (최근 3일 안에 결정한 날)
+function recentLabel(m) {
+  const lim = Date.now() - RECENT_DAYS * 864e5;
+  const last = decisions.filter(d => d.n === m && d.ts > lim).map(d => d.ts).sort((a, b) => b - a)[0];
+  if (!last) return '';
+  const t = new Date(last), n = new Date(), y = new Date(n); y.setDate(n.getDate() - 1);
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  return same(t, n) ? '오늘' : same(t, y) ? '어제' : `${t.getMonth() + 1}/${t.getDate()}`;
+}
+let stampName = null;
+const recentBadge = m => { const l = recentLabel(m); return l ? `<span class="cap-recent${m === stampName ? ' stamp' : ''}" title="최근 3일 안에 뽑았어요">${l}</span>` : ''; };
 
-// 스위치를 켜면 최근 3일 안에 먹은 메뉴 캡슐이 (삭제 연출과 함께) 사라지고, 이 줄도 사라진다
+// 스위치를 켜면 최근 3일 안에 뽑았던(결정한) 음식 캡슐이 (삭제 연출과 함께) 사라지고, 이 줄도 사라진다
 $('recentToggle').addEventListener('change', e => {
   if (!e.target.checked || busy) return;
   const r = recentSet(), gone = menus.filter(m => r.has(m));
   if (!gone.length) { renderRecentRow(); return; }
   const lis = [...$('chips').querySelectorAll('.cap[data-name]')].filter(li => r.has(li.dataset.name));
   lis.forEach(li => removeCapsule(li, () => {}));
-  setTimeout(() => { menus = menus.filter(m => !r.has(m)); changed(); hint(`최근 먹은 메뉴 ${gone.length}개를 지웠어요.`); }, reduce ? 0 : 640);
+  setTimeout(() => { menus = menus.filter(m => !r.has(m)); changed(); hint(`뽑았던 음식 ${gone.length}개를 지웠어요.`); }, reduce ? 0 : 640);
 });
 
 /* ---- 후보 메뉴 링크 공유 ---- */
@@ -3006,10 +3066,12 @@ async function copyText(text) {
 /* ---- 결과 공유 카드 (1080×1080 PNG) ---- */
 function rrect(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 const loadImg = src => new Promise((res, rej) => { if (!src) return rej(new Error('no image')); const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+// 카드에 찍히는 시각 기준 끼니: 05~10시 아침 · 10~16시 점심 · 16~21시 저녁 · 그 밖(21~05시) 야식
+function mealOf(d) { const h = d.getHours(); return h < 5 ? '야식' : h < 10 ? '아침' : h < 16 ? '점심' : h < 21 ? '저녁' : '야식'; }
 async function buildShareCard(W) {
   const S = 1080, c = document.createElement('canvas'); c.width = c.height = S;
   const x = c.getContext('2d'), F = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-  try { await Promise.all(['900 110px', '800 36px', '600 38px', '500 30px'].map(f => document.fonts.load(`${f} "Noto Sans KR"`))); } catch (e) {}
+  try { await Promise.all(['900 110px', '800 36px', '700 40px', '600 34px', '500 30px'].map(f => document.fonts.load(`${f} "Noto Sans KR"`))); } catch (e) {}
   x.fillStyle = '#F5F5F7'; x.fillRect(0, 0, S, S);
   x.shadowColor = 'rgba(0,0,0,.08)'; x.shadowBlur = 40; x.shadowOffsetY = 16;
   rrect(x, 60, 60, S - 120, S - 120, 56); x.fillStyle = '#FFFFFF'; x.fill();
@@ -3031,10 +3093,15 @@ async function buildShareCard(W) {
   x.fillStyle = '#1D1D1F'; x.textAlign = 'center';
   let fs = 110; x.font = `900 ${fs}px ${F}`;
   while (x.measureText(W).width > S - 260 && fs > 48) { fs -= 4; x.font = `900 ${fs}px ${F}`; }
-  x.fillText(W, S / 2, 760);
+  x.fillText(W, S / 2, 750);
+  // 뽑이의 한 마디 (결과 창 말풍선과 같은 문장)
+  const q = sheetQuip || quipFor(W, d);
+  let qs = 40; x.fillStyle = '#0071E3'; x.font = `700 ${qs}px ${F}`;
+  while (x.measureText(q).width > S - 220 && qs > 26) { qs -= 2; x.font = `700 ${qs}px ${F}`; }
+  x.fillText(q, S / 2, 826);
   // 설명
-  const modeLabel = { slot: '룰렛', ladder: '사다리', office: '김 대리' }[activeMode] || '뽑기';
-  x.fillStyle = '#6E6E73'; x.font = `600 38px ${F}`; x.fillText(`오늘은 이거다! ${modeLabel}로 뽑았어요`, S / 2, 832);
+  const modeLabel = { slot: '룰렛으', ladder: '사다리', office: '김 대리' }[activeMode] || '뽑기';   // 뒤에 '로'가 붙어 룰렛으로 · 사다리로 · 김 대리로
+  x.fillStyle = '#6E6E73'; x.font = `600 34px ${F}`; x.fillText(`오늘 ${mealOf(d)}은 이거다! ${modeLabel}로 뽑았어요`, S / 2, 890);
   x.fillStyle = '#8E8E93'; x.font = `500 28px ${F}`; x.fillText(SITE_URL.replace(/^https?:\/\//, ''), S / 2, S - 104);
   return c;
 }
@@ -3049,7 +3116,7 @@ async function shareResult() {
     const c = await buildShareCard(W);
     const blob = await new Promise(r => c.toBlob(r, 'image/png'));
     const file = new File([blob], `random-food-${W}.png`, { type: 'image/png' });
-    const text = `오늘은 ${W}! 랜덤 음식 뽑기로 골랐어요 👉 ${SITE_URL}`;
+    const text = `오늘 ${mealOf(new Date())}은 ${W}! 랜덤 음식 뽑기로 골랐어요 👉 ${SITE_URL}`;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: '랜덤 음식 뽑기', text });
     } else {
@@ -3064,6 +3131,160 @@ async function shareResult() {
   btn.disabled = false; btn.textContent = '결과 공유';
 }
 $('btnShare') && $('btnShare').addEventListener('click', shareResult);
+
+/* ==================== 소리·진동: 외부 파일 없이 Web Audio 로 합성한다 ==================== */
+const SND_KEY = 'random-food-sound-v1';
+let soundOn = true;
+try { soundOn = localStorage.getItem(SND_KEY) !== '0'; } catch (e) {}
+let actx = null;
+function audio() {
+  if (!soundOn) return null;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  } catch (e) { return null; }
+}
+// 짧은 음 하나: f → f2 로 미끄러지며 dur 초 동안 사그라든다
+function tone({ f = 440, f2 = 0, type = 'sine', dur = .08, vol = .2, at = 0 }) {
+  const ac = audio(); if (!ac) return;
+  const t0 = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t0);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + .005); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .03);
+}
+// 바람·연기 소리용 잡음
+function noise({ dur = .1, vol = .12, at = 0, hp = 1000 }) {
+  const ac = audio(); if (!ac) return;
+  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; fl.type = 'highpass'; fl.frequency.value = hp; g.gain.value = vol;
+  s.connect(fl).connect(g).connect(ac.destination); s.start(ac.currentTime + at);
+}
+const SFX = {
+  tick: () => tone({ f: 1500, f2: 700, type: 'square', dur: .025, vol: .035 }),                 // 릴 칸 넘어감 · 사다리 발걸음
+  blip: () => tone({ f: 880, f2: 1200, dur: .05, vol: .06 }),                                    // 김 대리 시선 이동 · 말풍선 바뀜
+  thunk: () => { tone({ f: 200, f2: 70, type: 'triangle', dur: .13, vol: .35 }); noise({ dur: .04, vol: .08, hp: 2500 }); },   // 릴 정지 '딸깍'
+  land: () => tone({ f: 140, f2: 60, dur: .16, vol: .35 }),                                      // 뽑이 착지 '통'
+  pop: () => tone({ f: 480, f2: 1200, dur: .09, vol: .22 }),                                     // 캡슐에 담김 '퐁'
+  lid: () => { tone({ f: 420, f2: 1500, dur: .12, vol: .25 }); noise({ dur: .18, vol: .07, hp: 500, at: .02 }); },           // 뚜껑 열림 + 연기
+  plink: i => tone({ f: 620 + i * 55, f2: (620 + i * 55) * 1.5, dur: .08, vol: .14 }),           // 캡슐이 자리에 들어감 (갈수록 높게)
+  whoosh: () => noise({ dur: .24, vol: .1, hp: 700 }),                                           // 사라짐 · 날아감
+  reach: () => { tone({ f: 520, dur: .09, vol: .12 }); tone({ f: 660, dur: .14, vol: .12, at: .1 }); },                      // 리치!
+  flip: () => tone({ f: 260, f2: 1040, type: 'sawtooth', dur: .22, vol: .08 }),                  // 역전!
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone({ f, type: 'triangle', dur: .2, vol: .16, at: i * .075 })),       // 당첨 팡파르
+  ok: () => { tone({ f: 660, dur: .07, vol: .16 }); tone({ f: 990, dur: .14, vol: .16, at: .08 }); },                        // 결정 도장
+  steps: () => [0, .2, .4].forEach(at => tone({ f: 180, f2: 90, type: 'triangle', dur: .06, vol: .12, at })),              // 김 대리 발소리
+  rattle: () => [0, .08, .17, .25, .34, .44, .55].forEach((at, i) => tone({ f: 900 + (i % 3) * 200, f2: 500, type: 'square', dur: .03, vol: .05, at })),   // 캡슐 흔들림
+};
+function buzz(p) { if (!soundOn) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+function syncSound() {
+  document.querySelectorAll('.snd').forEach(b => {
+    b.classList.toggle('off', !soundOn);
+    b.setAttribute('aria-pressed', String(soundOn));
+    b.setAttribute('aria-label', soundOn ? '소리·진동 끄기' : '소리·진동 켜기');
+    b.title = soundOn ? '소리·진동 켜짐' : '소리·진동 꺼짐';
+  });
+}
+document.querySelectorAll('.snd').forEach(b => b.addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem(SND_KEY, soundOn ? '1' : '0'); } catch (e) {}
+  syncSound();
+  if (soundOn) { SFX.pop(); buzz(15); }
+}));
+syncSound();
+addEventListener('pointerdown', () => { if (soundOn) audio(); }, { once: true, passive: true });   // 첫 터치에 오디오를 깨워 둔다
+
+/* ==================== 결과 한 마디: 시간대·요일·메뉴 성격을 섞은 뽑이의 한 줄 ==================== */
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const QUIP = {
+  아침: ['아침부터 {m}? 오늘 든든하겠다', '{m:로} 하루 시동 건다', '아침 {m}, 부지런한 사람의 선택'],
+  점심: ['점심은 {m}, 오후도 힘내자', '{m} 먹고 오후 버티기', '오늘 점심 {m}, 이견 없지?'],
+  저녁: ['고생했어, 저녁은 {m:로} 보상', '오늘 저녁 {m}, 더 바랄 게 없다', '퇴근 후 {m}, 완벽한 마무리'],
+  야식: ['이 시간에 {m}… 알면서도 간다', '야식은 죄가 없다, {m} 고', '내일의 나야 미안, 오늘은 {m}'],
+};
+const QUIP_DAY = {   // 요일 특수 멘트 (점심·저녁에만)
+  월: ['월요병 특효약은 {m}', '월요일엔 {m:이} 약이다'],
+  수: ['수요일 반환점, {m:로} 충전'],
+  목: ['목요일 고비는 {m:로} 넘긴다'],
+  금: ['불금 예열은 {m}부터', '금요일엔 {m}, 이건 못 참지'],
+  토: ['토요일엔 {m}, 느긋하게', '주말 {m}, 줄 서도 괜찮아'],
+  일: ['일요일 {m}, 내일은 생각 말자'],
+};
+const QUIP_TRAIT = {   // 메뉴 성격 (김 대리 모드의 성격 분류를 그대로 쓴다)
+  soup: ['국물 한 입에 하루가 풀린다, {m}', '뜨끈한 {m}, 속부터 녹는다'],
+  spicy: ['스트레스엔 매운맛, {m}', '{m} 먹고 땀 좀 빼자'],
+  noodle: ['후루룩 {m}, 소리부터 맛있다'],
+  meat: ['고기는 언제나 옳다, {m}', '단백질 충전, {m}'],
+  heavy: ['든든하게 {m}, 배 두드리며 끝'],
+  light: ['가볍게 {m}, 안 졸린 오후'],
+  sweet: ['당 충전 시간, {m}'],
+  rice: ['밥심으로 간다, {m}'],
+};
+function quipFor(W, d = new Date()) {
+  const meal = mealOf(d), day = DAYS[d.getDay()], pool = [];
+  const push = (arr, w) => arr && arr.forEach(t => { for (let i = 0; i < w; i++) pool.push(t); });
+  push(QUIP[meal], 2);
+  if (meal === '점심' || meal === '저녁') push(QUIP_DAY[day], 3);
+  traitsOf(W).forEach(t => push(QUIP_TRAIT[t], 2));
+  return fillLine(pick(pool), W);
+}
+let quipTimer = 0, sheetLine = '', sheetQuip = '', bubbleAlt = false;
+function setBubble(text) {
+  const t = $('bubbleT'); if (!t) return;
+  t.classList.add('out');
+  setTimeout(() => { t.textContent = text; t.classList.remove('out'); }, reduce ? 0 : 180);
+}
+$('bubble').addEventListener('click', () => {
+  if (!lastWinner || $('sheet').hidden) return;
+  clearTimeout(quipTimer);
+  bubbleAlt = !bubbleAlt; setBubble(bubbleAlt ? sheetQuip : sheetLine); SFX.blip();
+});
+
+/* ==================== 흔들어서 뽑기 (터치 기기) ==================== */
+const coarse = matchMedia('(pointer: coarse)').matches;
+const hasMotion = 'DeviceMotionEvent' in window;
+const motionNeedsAsk = () => hasMotion && typeof DeviceMotionEvent.requestPermission === 'function';
+let shakeHits = [], shakeCool = 0, shakeOn = false;
+function canShake() {
+  return shakeOn && !$('step1').hidden && !busy && !stepTransition && $('sheet').hidden && $('onb').hidden && menus.length >= 2 && Date.now() > shakeCool;
+}
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || !canShake()) return;
+  const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+  if (Math.abs(mag - 9.81) < 11) return;          // 중력만 걸린 상태에서 크게 벗어날 때만 센다
+  const now = Date.now();
+  shakeHits = shakeHits.filter(t => now - t < 900); shakeHits.push(now);
+  if (shakeHits.length >= 3) { shakeHits = []; shakeCool = now + 4000; shakeGo(); }
+}
+async function shakeGo() {
+  const ul = $('chips');
+  ul.classList.add('shaking'); SFX.rattle(); buzz([20, 30, 20, 30, 40]);
+  await sleep(700);
+  ul.classList.remove('shaking');
+  goStep(2);
+}
+function startShake() {
+  if (shakeOn) return;
+  shakeOn = true; addEventListener('devicemotion', onMotion);
+  updateShakeTip();
+}
+function updateShakeTip() {
+  const tip = $('shakeTip'); if (!tip) return;
+  const show = coarse && hasMotion && menus.length >= 2;
+  tip.hidden = !show;
+  if (!show) return;
+  if (motionNeedsAsk() && !shakeOn) {
+    tip.innerHTML = '📳 <button type="button" class="link" id="shakeAsk">흔들어서 뽑기 켜기</button>';
+    $('shakeAsk').addEventListener('click', async () => {
+      try { if ((await DeviceMotionEvent.requestPermission()) === 'granted') { startShake(); hint('이제 폰을 흔들어도 뽑기가 시작돼요.'); return; } } catch (e) {}
+      hint('동작 감지 권한이 없어 흔들기를 쓸 수 없어요.', true);
+    });
+  } else tip.textContent = '📳 폰을 흔들어도 뽑기가 시작돼요';
+}
+if (coarse && hasMotion && !motionNeedsAsk()) startShake();
 
 /* ---------- init ---------- */
 document.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = iconSVG(el.dataset.ic); });   // 소개 화면 등 고정 아이콘
